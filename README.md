@@ -6,6 +6,9 @@ Quy ước code và quy trình làm việc: xem [`CLAUDE.md`](./CLAUDE.md) và [
 
 ## Chạy dự án
 
+> **Mọi lệnh `npm run ...` dưới đây chạy ở thư mục gốc `sdn302-bl5-fa26`** (nơi có `package.json` gốc,
+> cùng cấp với `server/` và `client/`), không `cd` vào `server/` hay `client/`.
+
 ### 0. Cần có
 
 - **Node.js ≥ 20** (`node -v`)
@@ -45,9 +48,13 @@ Client không cần `.env` (mặc định gọi API qua `/api`).
 
 ### 4. Chạy
 
+Ở thư mục gốc `sdn302-bl5-fa26`:
+
 ```bash
 npm run dev
 ```
+
+Lệnh này bật cùng lúc server và client. Muốn chạy riêng: `cd server` rồi `npm run dev` (chỉ server) hoặc `cd client` rồi `npm run dev` (chỉ client).
 
 - Server: http://localhost:5000 — client: http://localhost:5173 (mở cái này trên trình duyệt)
 - Terminal hiện `✓ Đã kết nối MongoDB` và `✓ Server chạy tại http://localhost:5000` là được.
