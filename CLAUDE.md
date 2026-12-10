@@ -52,8 +52,17 @@ Nếu đổi hạng, chỉ cần thêm bản ghi trong `license_types`.
 
 ## Git
 
-- Nhánh làm việc: `claude/<chủ-đề>`. Commit gọn, mô tả bằng tiếng Việt cũng được.
-- Mở PR vào nhánh chính để nhóm review; đừng push thẳng lên nhánh chính.
+Quy trình bắt buộc khi làm tính năng mới (chi tiết trong `AGENT.md`):
+
+1. Clone / `git pull` code mới nhất trên `main` và đọc phần liên quan trước.
+2. Lên kế hoạch (file sửa, API/model/trang ảnh hưởng, các bước) rồi mới code.
+3. Tạo nhánh riêng từ `main` mới nhất, ví dụ `feature/m1-auth`, rồi code trên nhánh đó.
+4. Xong thì push, mở PR vào `main` và merge luôn nếu không xung đột (CI xanh nếu có);
+   merge xong xóa nhánh. Có xung đột/lỗi thì sửa trước.
+
+Khác:
+
+- Commit gọn, mô tả bằng tiếng Việt. Không push thẳng lên `main`.
 - **Không ghi công AI.** Commit và PR không có dòng `Co-Authored-By: Claude`,
   `Claude-Session` hay "Generated with Claude Code"; tác giả chỉ là thành viên nhóm.
   `.claude/settings.json` đã tắt sẵn phần ghi công tự động này.
