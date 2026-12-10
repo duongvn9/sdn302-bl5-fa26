@@ -4,7 +4,7 @@
 // Lưu ý: correctKey chỉ dùng ở server, KHÔNG gửi về client trước khi nộp bài.
 import mongoose from 'mongoose';
 
-// Một đáp án đã trộn trong đề của thí sinh (giữ nguyên key gốc A/B/C/D).
+// Một đáp án đã trộn trong đề của thí sinh (giữ nguyên key gốc "1".."4").
 const attemptOptionSchema = new mongoose.Schema(
   {
     key: { type: String, required: true },
@@ -18,7 +18,7 @@ const attemptQuestionSchema = new mongoose.Schema(
   {
     question: { type: mongoose.Schema.Types.ObjectId, ref: 'Question', required: true },
     content: { type: String, required: true },
-    imageUrl: { type: String, default: '' },
+    images: [{ type: String }],
     isCritical: { type: Boolean, default: false },
     options: [attemptOptionSchema], // đã trộn thứ tự
     correctKey: { type: String, required: true }, // chỉ dùng để chấm ở server

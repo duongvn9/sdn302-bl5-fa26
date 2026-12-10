@@ -8,6 +8,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': 'http://localhost:5000',
+      '/images': 'http://localhost:5000', // ảnh câu hỏi do server phục vụ
     },
   },
 });

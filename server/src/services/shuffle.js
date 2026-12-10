@@ -3,7 +3,7 @@
 // Ý tưởng sẽ làm:
 // 1. Lấy ngẫu nhiên N câu từ ngân hàng theo hạng bằng.
 // 2. Trộn thứ tự các câu (mỗi thí sinh một thứ tự khác nhau).
-// 3. Trong mỗi câu, trộn thứ tự các đáp án NHƯNG giữ nguyên "key" (A/B/C/D)
+// 3. Trong mỗi câu, trộn thứ tự các đáp án NHƯNG giữ nguyên "key" ("1".."4")
 //    đi theo từng đáp án -> vẫn biết đáp án đúng qua correctKey, không theo vị trí.
 // 4. Lưu đề đã trộn (kèm correctKey) vào exam_attempts để chấm sau.
 // 5. Khi gửi về client thì bỏ correctKey (chống lộ đáp án trước khi nộp).
@@ -16,6 +16,6 @@ export function buildShuffledExam(questions, count) {
 
 // TODO: bỏ correctKey trước khi trả đề về client.
 export function toClientExam(attempt) {
-  // TODO: map lại questions, chỉ giữ content/imageUrl/options(key,text)/selectedKey.
+  // TODO: map lại questions, chỉ giữ content/images/options(key,text)/selectedKey.
   throw new Error('toClientExam: chưa implement');
 }
