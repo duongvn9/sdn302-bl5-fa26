@@ -13,7 +13,7 @@ Nội dung chi tiết hơn về quy ước nằm trong [`CLAUDE.md`](./CLAUDE.md
 
 ## Agent nên làm gì
 
-1. Đọc `README.md` để nắm cấu trúc, rồi `CLAUDE.md` để nắm quy ước.
+1. Đọc `CLAUDE.md` để nắm cấu trúc và quy ước.
 2. Làm từng module một. Mỗi lần: thay handler `TODO` bằng logic thật, cập nhật frontend
    tương ứng, rồi kiểm tra chạy được.
 3. Giữ code **đơn giản, nhiều chú thích tiếng Việt**, luồng dễ theo dõi.
