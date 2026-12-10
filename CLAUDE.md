@@ -50,6 +50,16 @@ Nếu đổi hạng, chỉ cần thêm bản ghi trong `license_types`.
 - Chưa có bộ test tự động. Khi thêm logic lõi (shuffle, grading) nên viết test cho nó trước.
 - Kiểm tra nhanh server sống: `GET /health`.
 
+## Theo dõi tiến độ (`PROGRESS.md`)
+
+- Trước khi làm, mở `PROGRESS.md` để xem task của mình, phụ thuộc và mục "Làm được ngay".
+  Chỉ nhận task mà mọi phụ thuộc đã `[x]`.
+- **Làm xong và kiểm tra chạy được một task thì tick `[x]` cho task đó trong `PROGRESS.md`**,
+  commit cùng PR với code của task. Đồng thời cập nhật mục "Làm được ngay": bỏ task vừa xong,
+  thêm các task vừa được mở khóa.
+- Không tick task chưa chạy được hoặc mới làm một phần. Phát sinh task mới thì thêm vào đúng
+  module, giữ cách đặt mã (ví dụ `M2.8`) và ghi phụ thuộc.
+
 ## Git
 
 Quy trình bắt buộc khi làm tính năng mới (chi tiết trong `AGENT.md`):
@@ -58,7 +68,7 @@ Quy trình bắt buộc khi làm tính năng mới (chi tiết trong `AGENT.md`)
 2. Lên kế hoạch (file sửa, API/model/trang ảnh hưởng, các bước) rồi mới code.
 3. Tạo nhánh riêng từ `main` mới nhất, ví dụ `feature/m1-auth`, rồi code trên nhánh đó.
 4. Xong thì push, mở PR vào `main` và merge luôn nếu không xung đột (CI xanh nếu có);
-   merge xong xóa nhánh. Có xung đột/lỗi thì sửa trước.
+   merge xong xóa nhánh. Có xung đột/lỗi thì sửa trước. Nhớ tick task trong `PROGRESS.md`.
 
 Khác:
 

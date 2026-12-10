@@ -22,6 +22,8 @@ Nội dung chi tiết hơn về quy ước nằm trong [`CLAUDE.md`](./CLAUDE.md
 4. **Xong thì merge luôn nếu được.** Kiểm tra chạy được, push nhánh, mở PR vào `main` và
    merge ngay khi không có xung đột (và CI xanh nếu có). Merge xong thì xóa nhánh.
    Nếu có xung đột hoặc lỗi thì sửa trước, không ép merge.
+5. **Cập nhật `PROGRESS.md`.** Xong task nào thì tick `[x]` task đó (cùng PR) và cập nhật
+   mục "Làm được ngay". Trước khi bắt đầu cũng xem file này để chọn task không bị chặn.
 
 ## Agent nên làm gì
 
