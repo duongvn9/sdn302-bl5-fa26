@@ -25,7 +25,6 @@ Những task không phải chờ ai (phụ thuộc đã xong hết). Ưu tiên l
 | **M2.3** API danh sách / chi tiết câu hỏi | Hiếu | |
 | **M2.4** API thêm / sửa / xóa câu hỏi | Hiếu | |
 | **M2.5** Upload ảnh câu hỏi | Hiếu | |
-| **M3.1** API kỳ thi (CRUD + sinh mã) | Bảo | |
 | **M5.0** Dữ liệu lượt thi mẫu để test thống kê | Nhất | Giúp M5 không phải chờ M4 |
 
 ---
@@ -107,23 +106,23 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 
 ## M3 — Quản lý kỳ thi (Bảo)
 
-- [ ] **M3.1** API CRUD `/exam-events`, tự sinh mã kỳ thi không trùng. Phụ thuộc: T0.2
-- [ ] **M3.2** API mở / đóng kỳ thi, kiểm tra khung giờ (`isJoinable`). Phụ thuộc: M3.1
-- [ ] **M3.3** Trang admin ExamEvents (tạo, mở, đóng, xem mã). Phụ thuộc: M3.1, M3.2, M1.4
-- [ ] **M3.4** Trang JoinExam: nhập mã → gọi `POST /attempts/join` → chuyển sang phòng thi.
+- [x] **M3.1** API CRUD `/exam-events`, tự sinh mã kỳ thi không trùng, phân công danh sách thí sinh. Phụ thuộc: T0.2
+- [x] **M3.2** API mở / đóng kỳ thi, tự động kích hoạt ca theo khung giờ (`isJoinable`), xử lý thí sinh vắng mặt (chuyển ca / đánh trượt). Phụ thuộc: M3.1
+- [x] **M3.3** Trang admin ExamEvents (lên lịch ca, phân công thí sinh, theo dõi kết quả & vi phạm, xử lý vắng mặt). Phụ thuộc: M3.1, M3.2, M1.4
+- [x] **M3.4** Trang JoinExam & danh sách ca được phân công: vào phòng thi → gọi `POST /attempts/join` → chuyển sang phòng thi.
   Phụ thuộc: M4.2, M1.4
 
 ## M4 — Làm bài, phần lõi (Dương)
 
 - [x] **M4.1** `buildShuffledExam` (chọn câu theo cấu trúc đề hạng B, có câu điểm liệt; trộn câu
   và trộn đáp án giữ `key`) và `toClientExam` (bỏ `correctKey`). Phụ thuộc: T0.2
-- [ ] **M4.2** API `POST /attempts/join`: kiểm tra kỳ thi mở, mỗi thí sinh 1 lượt, tạo attempt
+- [x] **M4.2** API `POST /attempts/join`: kiểm tra kỳ thi mở, mỗi thí sinh 1 lượt, tạo attempt
   đã trộn, đặt `deadlineAt`. Phụ thuộc: M4.1, M1.2, M3.1
-- [ ] **M4.3** API `GET /attempts/:id` và `PATCH /attempts/:id/answer`: chỉ chủ lượt thi, chặn
+- [x] **M4.3** API `GET /attempts/:id` và `PATCH /attempts/:id/answer`: chỉ chủ lượt thi, chặn
   khi đã nộp hoặc quá giờ. Phụ thuộc: M4.2
-- [ ] **M4.4** `gradeAttempt` và API `POST /attempts/:id/submit`; quá `deadlineAt` thì tự chấm
+- [x] **M4.4** `gradeAttempt` và API `POST /attempts/:id/submit`; quá `deadlineAt` thì tự chấm
   (không tin đồng hồ client). Phụ thuộc: M4.3
-- [ ] **M4.5** Trang ExamRoom: hiển thị đề, ảnh, đếm ngược, chọn đáp án, nộp bài.
+- [x] **M4.5** Trang ExamRoom: hiển thị đề, ảnh, đếm ngược, chọn đáp án, nộp bài.
   Phụ thuộc: M4.3, M4.4, M1.4
 
 ## M5 — Kết quả & thống kê (Nhất)
