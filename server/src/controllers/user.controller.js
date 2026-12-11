@@ -1,18 +1,14 @@
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import { User, usernamePattern } from '../models/User.js';
+import { User, joinName, usernamePattern } from '../models/User.js';
+import { newPasswordSchema } from '../utils/passwordRules.js';
 
 const username = z.string().trim().toLowerCase().regex(usernamePattern, 'Tên tài khoản không hợp lệ.');
-const password = z.string().min(8, 'Mật khẩu phải có ít nhất 8 ký tự.').refine(
-  (value) => Buffer.byteLength(value, 'utf8') <= 72,
-  'Mật khẩu không được vượt quá 72 byte.'
-);
 const email = z.string().trim().toLowerCase().max(254).email('Email không hợp lệ.');
 const phoneNumber = z.string().trim().max(32)
   .transform((value) => value.replace(/[\s().-]/g, ''))
   .pipe(z.string().regex(/^\+?\d{7,15}$/, 'Số điện thoại không hợp lệ.'));
 const accountFields = z.object({
-  username,
-  password,
   role: z.enum(['candidate', 'admin']).default('candidate'),
 });
 const createSchema = accountFields.extend({
@@ -21,22 +17,44 @@ const createSchema = accountFields.extend({
   givenName: z.string().trim().min(1, 'Vui lòng nhập tên.').max(120),
   email,
   phoneNumber,
-}).transform((fields) => ({
-  ...fields,
-  fullName: [fields.familyName, fields.middleName, fields.givenName].filter(Boolean).join(' '),
-})).refine(({ fullName }) => fullName.length <= 120, 'Họ và tên không được vượt quá 120 ký tự.');
-// Client cũ chỉ gửi fullName. Duy trì định danh và địa chỉ dự phòng cho các yêu cầu đó.
+}).refine((fields) => joinName(fields).length <= 120, 'Họ và tên không được vượt quá 120 ký tự.');
+// Client cũ có thể chỉ gửi fullName thay cho ba trường họ tên.
 const legacyCreateSchema = accountFields.extend({
   fullName: z.string().trim().min(1, 'Vui lòng nhập họ và tên.').max(120),
   email: email.optional(),
   phoneNumber: phoneNumber.optional(),
-}).transform((fields) => ({
-  ...fields,
-  email: fields.email ?? `${fields.username}@accounts.driveready.invalid`,
-}));
-const passwordSchema = z.object({ password, username: username.optional() });
+}).transform(({ fullName, ...fields }) => {
+  const [first, ...rest] = fullName.split(/\s+/);
+  return {
+    ...fields,
+    familyName: rest.length ? first : undefined,
+    middleName: rest.slice(0, -1).join(' '),
+    givenName: rest.at(-1) ?? first,
+  };
+});
+const passwordSchema = z.object({ password: newPasswordSchema, username: username.optional() });
 const lockSchema = z.object({ locked: z.boolean() });
 const nameCollation = { locale: 'vi', strength: 2 };
+const displayName = {
+  $let: {
+    vars: {
+      name: {
+        $reduce: {
+          input: ['$familyName', '$middleName', '$givenName'],
+          initialValue: '',
+          in: {
+            $cond: [
+              { $in: ['$$this', [null, '']] },
+              '$$value',
+              { $concat: ['$$value', { $cond: [{ $eq: ['$$value', ''] }, '', ' '] }, '$$this'] },
+            ],
+          },
+        },
+      },
+    },
+    in: { $cond: [{ $ne: ['$$name', ''] }, '$$name', { $ifNull: ['$fullName', ''] }] },
+  },
+};
 const listSchema = z.object({
   page: z.coerce.number().int().min(1).max(1000000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
@@ -61,6 +79,20 @@ function handleWriteError(res, error) {
   throw error;
 }
 
+function latinWords(name = '') {
+  return name
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/\p{M}/gu, '')
+    .replace(/đ/g, 'd')
+    .match(/[a-z]+/g) ?? [];
+}
+
+async function nextUsernameNumber(base) {
+  const existing = await User.distinct('username', { username: new RegExp(`^${base}[1-9][0-9]{0,8}$`) });
+  return existing.reduce((highest, username) => Math.max(highest, Number(username.slice(base.length))), 0) + 1;
+}
+
 export async function list(req, res) {
   const input = listSchema.safeParse(req.query);
   if (!input.success) return invalidInput(res, input);
@@ -70,7 +102,10 @@ export async function list(req, res) {
   if (search) {
     const text = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const match = new RegExp(text, 'i');
-    filter.$or = [{ fullName: match }, { username: match }];
+    filter.$or = [
+      { username: match },
+      { $expr: { $regexMatch: { input: displayName, regex: match } } },
+    ];
   }
   if (role) filter.role = role;
   // Tài khoản cũ có thể chưa có trường locked và vẫn được xem là đang hoạt động.
@@ -82,7 +117,7 @@ export async function list(req, res) {
   const legacyGivenName = {
     $let: {
       vars: { lastWord: { $regexFind: {
-        input: { $trim: { input: { $ifNull: ['$fullName', ''] } } },
+        input: { $trim: { input: '$displayName' } },
         regex: /\S+$/,
       } } },
       in: '$$lastWord.match',
@@ -91,13 +126,26 @@ export async function list(req, res) {
   const users = await User.aggregate([
     { $match: filter },
     { $project: { passwordHash: 0 } },
+    { $set: { displayName } },
     { $set: { sortName: { $ifNull: ['$givenName', legacyGivenName] } } },
-    { $sort: { sortName: 1, fullName: 1, _id: 1 } },
+    { $sort: { sortName: 1, displayName: 1, _id: 1 } },
     { $skip: (currentPage - 1) * pageSize },
     { $limit: pageSize },
   ]).collation(nameCollation);
 
   return res.json({ users: users.map((user) => User.hydrate(user).toSafeJSON()), total, page: currentPage, pageSize });
+}
+
+export async function read(req, res) {
+  const account = await User.findById(req.params.id).select('-passwordHash');
+  if (!account) return accountNotFound(res);
+
+  return res.json({ user: {
+    ...account.toSafeJSON(),
+    email: account.email?.endsWith('@accounts.driveready.invalid') ? null : account.email,
+    createdAt: account.createdAt,
+    updatedAt: account.updatedAt,
+  } });
 }
 
 export async function create(req, res) {
@@ -106,12 +154,32 @@ export async function create(req, res) {
   const input = (isLegacyRequest ? legacyCreateSchema : createSchema).safeParse(req.body);
   if (!input.success) return invalidInput(res, input);
 
-  try {
-    const user = await User.createWithPassword(input.data);
-    return res.status(201).json({ user: user.toSafeJSON() });
-  } catch (error) {
-    return handleWriteError(res, error);
+  const initialPassword = randomBytes(12).toString('base64url');
+  const passwordHash = await User.hashPassword(initialPassword);
+  const { familyName, middleName, givenName } = input.data;
+  const familyInitial = latinWords(familyName)[0]?.[0] ?? '';
+  const middleInitials = latinWords(middleName).map((word) => word[0]).join('');
+  const name = latinWords(givenName).join('') || 'user';
+  const base = `${name}${familyInitial}${middleInitials}`.slice(0, 55);
+  let number = await nextUsernameNumber(base);
+  for (let attempt = 0; attempt < 10 && number <= 999999999; attempt++, number++) {
+    const username = `${base}${number}`;
+    try {
+      const user = await User.create({
+        ...input.data,
+        username,
+        email: input.data.email ?? `${username}@accounts.driveready.invalid`,
+        passwordHash,
+        mustChangePassword: true,
+      });
+      return res.set('Cache-Control', 'no-store').status(201).json({ user: user.toSafeJSON(), initialPassword });
+    } catch (error) {
+      // Dựa vào khóa duy nhất để xử lý cả hai yêu cầu cấp tài khoản cùng lúc.
+      const nameCollision = error.keyPattern?.username || (!input.data.email && error.keyPattern?.email);
+      if (error.code !== 11000 || !nameCollision) return handleWriteError(res, error);
+    }
   }
+  return res.status(409).json({ message: 'Chưa thể cấp tên tài khoản duy nhất. Vui lòng thử lại.' });
 }
 
 export async function resetPassword(req, res) {
@@ -125,7 +193,7 @@ export async function resetPassword(req, res) {
   }
 
   const filter = { _id: account.id };
-  const fields = { passwordHash: await User.hashPassword(input.data.password) };
+  const fields = { passwordHash: await User.hashPassword(input.data.password), mustChangePassword: true };
   if (!account.username) {
     // Chỉ cấp tên một lần nếu hai quản trị viên cùng sửa tài khoản cũ.
     filter.username = { $in: [null, ''] };

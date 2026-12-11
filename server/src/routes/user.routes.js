@@ -16,6 +16,7 @@ router.param('id', (req, res, next, id) => {
 
 router.get('/', asyncHandler(users.list));
 router.post('/', asyncHandler(users.create));
+router.get('/:id', asyncHandler(users.read));
 router.patch('/:id/password', asyncHandler(users.resetPassword));
 router.patch('/:id/lock', asyncHandler(users.setLocked));
 

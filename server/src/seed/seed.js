@@ -39,7 +39,7 @@ async function seed() {
   }
   if (!existingAdmin) {
     await User.createWithPassword({
-      fullName: 'Quản trị viên',
+      givenName: 'Quản trị viên',
       username: env.seedAdminUsername,
       email: adminEmail,
       password: env.seedAdminPassword,

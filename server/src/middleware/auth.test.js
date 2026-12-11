@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
-import { requireAuth } from './auth.js';
+import { requireAuth, requireSession } from './auth.js';
 
 const userId = '652f5de6363db4992cb40997';
 
-async function authenticate(t, account, claims = {}) {
+async function authenticate(t, account, claims = {}, middleware = requireAuth) {
   const originalSecret = env.jwtSecret;
   env.jwtSecret = randomUUID();
   t.after(() => { env.jwtSecret = originalSecret; });
@@ -28,7 +28,7 @@ async function authenticate(t, account, claims = {}) {
     },
   };
   const next = t.mock.fn();
-  await requireAuth(req, res, next);
+  await middleware(req, res, next);
   assert.deepEqual(find.mock.calls[0].arguments, [userId]);
   return { req, res, next };
 }
@@ -53,4 +53,18 @@ test('từ chối token đã thu hồi sau khi tài khoản hoạt động lại
   const { res, next } = await authenticate(t, account, { version: 1 });
   assert.equal(res.statusCode, 401);
   assert.equal(next.mock.callCount(), 0);
+});
+
+test('chặn phiên mật khẩu tạm trên route cần hoàn tất đăng nhập', async (t) => {
+  const account = { role: 'admin', locked: false, sessionVersion: 0, mustChangePassword: true };
+  const { res, next } = await authenticate(t, account);
+  assert.equal(res.statusCode, 403);
+  assert.equal(next.mock.callCount(), 0);
+});
+
+test('cho phiên mật khẩu tạm đi qua middleware của luồng đổi mật khẩu', async (t) => {
+  const account = { role: 'admin', locked: false, sessionVersion: 0, mustChangePassword: true };
+  const { res, next } = await authenticate(t, account, {}, requireSession);
+  assert.equal(res.statusCode, 200);
+  assert.equal(next.mock.callCount(), 1);
 });
