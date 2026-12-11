@@ -16,12 +16,7 @@ export default function Navbar() {
         <BsNavbar.Collapse id="main-navigation">
           <Nav className="me-auto">
             {user?.role === 'candidate' && <Nav.Link as={Link} to="/join">Vào thi</Nav.Link>}
-            {user?.role === 'admin' && (
-              <>
-                <Nav.Link as={Link} to="/admin">Quản trị</Nav.Link>
-                <Nav.Link as={Link} to="/admin/accounts">Quản lý tài khoản</Nav.Link>
-              </>
-            )}
+            {user?.role === 'admin' && <Nav.Link as={Link} to="/admin">Quản trị</Nav.Link>}
           </Nav>
           {!loading && (
             <Nav>

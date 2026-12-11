@@ -1,5 +1,5 @@
-// Khai báo toàn bộ route của app. Mỗi route trỏ tới một trang (hiện là placeholder).
 import { Navigate, Routes, Route, useMatch } from 'react-router-dom';
+import AdminLayout from './components/AdminLayout.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 
@@ -22,10 +22,11 @@ import Scoreboard from './pages/admin/Scoreboard.jsx';
 export default function App() {
   const isRootPage = useMatch('/');
   const isLoginPage = useMatch('/login');
+  const isAdminPage = useMatch('/admin/*');
 
   return (
     <>
-      {!isRootPage && !isLoginPage && <Navbar />}
+      {!isRootPage && !isLoginPage && !isAdminPage && <Navbar />}
       <Routes>
         {/* Công khai */}
         <Route path="/" element={<Navigate to="/login" replace />} />
@@ -62,58 +63,19 @@ export default function App() {
           path="/admin"
           element={
             <ProtectedRoute role="admin">
-              <Dashboard />
+              <AdminLayout />
             </ProtectedRoute>
           }
-        />
-        <Route
-          path="/admin/accounts"
-          element={
-            <ProtectedRoute role="admin">
-              <Accounts />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/questions"
-          element={
-            <ProtectedRoute role="admin">
-              <Questions />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/categories"
-          element={
-            <ProtectedRoute role="admin">
-              <Categories />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/license-types"
-          element={
-            <ProtectedRoute role="admin">
-              <LicenseTypes />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/exam-events"
-          element={
-            <ProtectedRoute role="admin">
-              <ExamEvents />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/scoreboard"
-          element={
-            <ProtectedRoute role="admin">
-              <Scoreboard />
-            </ProtectedRoute>
-          }
-        />
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="accounts" element={<Accounts />} />
+          <Route path="questions" element={<Questions />} />
+          <Route path="categories" element={<Categories />} />
+          <Route path="license-types" element={<LicenseTypes />} />
+          <Route path="exam-events" element={<ExamEvents />} />
+          <Route path="scoreboard" element={<Scoreboard />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
 
         {/* 404 */}
         <Route path="*" element={<NotFound />} />
