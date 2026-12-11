@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Badge, Button, Card, Container, Form, Modal, Spinner, Table } from 'react-bootstrap';
+import { Alert, Badge, Button, Card, Form, Modal, Spinner, Table } from 'react-bootstrap';
 import api from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -146,83 +146,83 @@ export default function Accounts() {
   const pageCount = Math.ceil((result?.total ?? 0) / (result?.pageSize ?? 20));
 
   return (
-    <main className="bg-body-tertiary min-vh-100">
-      <Container className="py-4 py-md-5">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-          <h1 className="h2 mb-0">Quản lý tài khoản</h1>
-          <Button variant="success" onClick={() => setAction({ type: 'create' })}>Cấp tài khoản</Button>
+    <section aria-labelledby="admin-accounts-title">
+      <header className="admin-page-heading">
+        <h1 id="admin-accounts-title">Quản lý tài khoản</h1>
+        <Button className="admin-primary" variant="success" onClick={() => setAction({ type: 'create' })}>
+          Cấp tài khoản
+        </Button>
+      </header>
+      {notice && <Alert variant="success" dismissible onClose={() => setNotice('')}>{notice}</Alert>}
+      {loadError ? (
+        <Alert variant="danger" className="d-flex flex-wrap gap-3 align-items-center justify-content-between">
+          {loadError}
+          <Button size="sm" variant="outline-danger" onClick={() => setView({ page: view.page })}>Thử lại</Button>
+        </Alert>
+      ) : !result ? (
+        <div className="py-5 text-center text-body-secondary" role="status">
+          <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+          Đang tải tài khoản…
         </div>
-        {notice && <Alert variant="success" dismissible onClose={() => setNotice('')}>{notice}</Alert>}
-        {loadError ? (
-          <Alert variant="danger" className="d-flex flex-wrap gap-3 align-items-center justify-content-between">
-            {loadError}
-            <Button size="sm" variant="outline-danger" onClick={() => setView({ page: view.page })}>Thử lại</Button>
-          </Alert>
-        ) : !result ? (
-          <div className="py-5 text-center text-body-secondary" role="status">
-            <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
-            Đang tải tài khoản…
-          </div>
-        ) : (
-          <Card className="border-0 shadow-sm">
-            <Card.Header className="bg-white px-3 px-md-4 py-3 fw-semibold">
-              {result.total.toLocaleString('vi-VN')} tài khoản
-            </Card.Header>
-            <Table responsive hover className="mb-0 align-middle">
-              <thead className="table-light">
-                <tr>
-                  <th scope="col" className="ps-3 ps-md-4">Họ và tên</th>
-                  <th scope="col">Tên tài khoản</th>
-                  <th scope="col">Vai trò</th>
-                  <th scope="col">Trạng thái</th>
-                  <th scope="col" className="text-end pe-3 pe-md-4">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.users.map((account) => (
-                  <tr key={account.id}>
-                    <th scope="row" className="ps-3 ps-md-4 fw-semibold">
-                      {account.fullName} {account.id === user.id && <small className="text-body-secondary">(Bạn)</small>}
-                    </th>
-                    <td>{account.username || <span className="text-body-secondary">Chưa được cấp</span>}</td>
-                    <td className="text-nowrap">{account.role === 'admin' ? 'Quản trị viên' : 'Thí sinh'}</td>
-                    <td>
-                      <Badge pill bg={account.locked ? 'danger-subtle' : 'success-subtle'}
-                        text={account.locked ? 'danger-emphasis' : 'success-emphasis'}>
-                        {account.locked ? 'Đã khóa' : 'Hoạt động'}
-                      </Badge>
-                    </td>
-                    <td className="text-end pe-3 pe-md-4">
-                      <div className="d-inline-flex gap-2 text-nowrap">
-                        <Button size="sm" variant="outline-secondary" onClick={() => setAction({ type: 'reset', account })}>
-                          Đặt lại mật khẩu
+      ) : (
+        <Card className="admin-surface">
+          <Card.Header className="bg-white px-3 px-md-4 py-3 fw-semibold">
+            {result.total.toLocaleString('vi-VN')} tài khoản
+          </Card.Header>
+          <Table responsive hover className="mb-0 align-middle">
+            <thead className="table-light">
+              <tr>
+                <th scope="col" className="ps-3 ps-md-4">Họ và tên</th>
+                <th scope="col">Tên tài khoản</th>
+                <th scope="col">Vai trò</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" className="text-end pe-3 pe-md-4">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.users.map((account) => (
+                <tr key={account.id}>
+                  <th scope="row" className="ps-3 ps-md-4 fw-semibold">
+                    {account.fullName} {account.id === user.id && <small className="text-body-secondary">(Bạn)</small>}
+                  </th>
+                  <td>{account.username || <span className="text-body-secondary">Chưa được cấp</span>}</td>
+                  <td className="text-nowrap">{account.role === 'admin' ? 'Quản trị viên' : 'Thí sinh'}</td>
+                  <td>
+                    <Badge pill bg={account.locked ? 'danger-subtle' : 'success-subtle'}
+                      text={account.locked ? 'danger-emphasis' : 'success-emphasis'}>
+                      {account.locked ? 'Đã khóa' : 'Hoạt động'}
+                    </Badge>
+                  </td>
+                  <td className="text-end pe-3 pe-md-4">
+                    <div className="d-inline-flex gap-2 text-nowrap">
+                      <Button size="sm" variant="outline-secondary" onClick={() => setAction({ type: 'reset', account })}>
+                        Đặt lại mật khẩu
+                      </Button>
+                      {account.id !== user.id && (
+                        <Button size="sm" variant={account.locked ? 'outline-success' : 'outline-danger'}
+                          onClick={() => setAction({ type: account.locked ? 'unlock' : 'lock', account })}>
+                          {account.locked ? 'Mở khóa' : 'Khóa'}
                         </Button>
-                        {account.id !== user.id && (
-                          <Button size="sm" variant={account.locked ? 'outline-success' : 'outline-danger'}
-                            onClick={() => setAction({ type: account.locked ? 'unlock' : 'lock', account })}>
-                            {account.locked ? 'Mở khóa' : 'Khóa'}
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {!result.users.length && <tr><td colSpan={5} className="text-center py-4">Chưa có tài khoản.</td></tr>}
-              </tbody>
-            </Table>
-            {pageCount > 1 && (
-              <Card.Footer className="bg-white d-flex justify-content-end align-items-center gap-3 px-3 px-md-4">
-                <Button size="sm" variant="outline-secondary" disabled={view.page === 1}
-                  onClick={() => setView({ page: view.page - 1 })}>Trước</Button>
-                <span>Trang {view.page} / {pageCount}</span>
-                <Button size="sm" variant="outline-secondary" disabled={view.page >= pageCount}
-                  onClick={() => setView({ page: view.page + 1 })}>Sau</Button>
-              </Card.Footer>
-            )}
-          </Card>
-        )}
-        {action && <AccountDialog action={action} onClose={() => setAction(null)} onSaved={handleSaved} />}
-      </Container>
-    </main>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {!result.users.length && <tr><td colSpan={5} className="text-center py-4">Chưa có tài khoản.</td></tr>}
+            </tbody>
+          </Table>
+          {pageCount > 1 && (
+            <Card.Footer className="bg-white d-flex justify-content-end align-items-center gap-3 px-3 px-md-4">
+              <Button size="sm" variant="outline-secondary" disabled={view.page === 1}
+                onClick={() => setView({ page: view.page - 1 })}>Trước</Button>
+              <span>Trang {view.page} / {pageCount}</span>
+              <Button size="sm" variant="outline-secondary" disabled={view.page >= pageCount}
+                onClick={() => setView({ page: view.page + 1 })}>Sau</Button>
+            </Card.Footer>
+          )}
+        </Card>
+      )}
+      {action && <AccountDialog action={action} onClose={() => setAction(null)} onSaved={handleSaved} />}
+    </section>
   );
 }
