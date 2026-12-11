@@ -211,13 +211,22 @@ export default function Home() {
                           )}
 
                           {ev.attempt?.status === 'submitted' && ev.attempt?.failReason !== 'absent' && (
-                            <Button
-                              size="sm"
-                              variant="outline-secondary"
-                              onClick={() => navigate(`/exam/${ev.attempt.id}`)}
-                            >
-                              Xem tóm tắt kết quả
-                            </Button>
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline-success"
+                                onClick={() => navigate(`/result/${ev.attempt.id}`)}
+                              >
+                                Xem chi tiết bài làm
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline-secondary"
+                                onClick={() => navigate(`/exam/${ev.attempt.id}`)}
+                              >
+                                Xem tóm tắt kết quả
+                              </Button>
+                            </>
                           )}
 
                           {ev.status === 'scheduled' && !ev.absenceResolution && (

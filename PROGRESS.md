@@ -127,15 +127,15 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 
 ## M5 — Kết quả & thống kê (Nhất)
 
-- [ ] **M5.0** Script tạo vài kỳ thi + lượt thi mẫu (đã chấm) để test thống kê khi M4 chưa xong.
+- [x] **M5.0** Script tạo vài kỳ thi + lượt thi mẫu (đã chấm) để test thống kê khi M4 chưa xong.
   Phụ thuộc: T0.2
-- [ ] **M5.1** API `GET /attempts/:id/result`: điểm, đỗ/trượt, chi tiết từng câu (lúc này mới
+- [x] **M5.1** API `GET /attempts/:id/result`: điểm, đỗ/trượt, chi tiết từng câu (lúc này mới
   trả đáp án đúng). Phụ thuộc: M5.0 (chốt format với M4.4)
-- [ ] **M5.2** API `GET /stats/events/:eventId`: bảng điểm theo kỳ thi bằng aggregation
+- [x] **M5.2** API `GET /stats/events/:eventId`: bảng điểm theo kỳ thi bằng aggregation
   (số thí sinh, tỉ lệ đỗ, điểm TB). Phụ thuộc: M5.0
-- [ ] **M5.3** API `GET /stats/overview`: thống kê tổng quan. Phụ thuộc: M5.0
-- [ ] **M5.4** Trang Result. Phụ thuộc: M5.1, M1.4
-- [ ] **M5.5** Trang Scoreboard, Dashboard admin. Phụ thuộc: M5.2, M5.3, M1.4
+- [x] **M5.3** API `GET /stats/overview`: thống kê tổng quan. Phụ thuộc: M5.0
+- [x] **M5.4** Trang Result. Phụ thuộc: M5.1, M1.4
+- [x] **M5.5** Trang Scoreboard, Dashboard admin. Phụ thuộc: M5.2, M5.3, M1.4
 
 ## I — Tích hợp & demo (cả nhóm)
 

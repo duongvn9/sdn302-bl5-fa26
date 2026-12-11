@@ -11,6 +11,7 @@ import ChangePassword from './pages/ChangePassword.jsx';
 import Home from './pages/Home.jsx';
 import JoinExam from './pages/JoinExam.jsx';
 import ExamRoom from './pages/ExamRoom.jsx';
+import Result from './pages/Result.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 // Trang quản trị (admin)
@@ -18,6 +19,7 @@ import Dashboard from './pages/admin/Dashboard.jsx';
 import Accounts from './pages/admin/Accounts.jsx';
 import AccountDetails from './pages/admin/AccountDetails.jsx';
 import ExamEvents from './pages/admin/ExamEvents.jsx';
+import Scoreboard from './pages/admin/Scoreboard.jsx';
 
 function RoleHomeRedirect() {
   const { user } = useAuth();
@@ -58,6 +60,15 @@ export default function App() {
         }
       />
       <Route
+        path="/result/:attemptId"
+        element={
+          <ProtectedRoute role="candidate">
+            <Navbar />
+            <Result />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path={roleHome.admin}
         element={
           <ProtectedRoute role="admin">
@@ -70,6 +81,8 @@ export default function App() {
         <Route path="accounts" element={<Accounts />}>
           <Route path=":accountId" element={<AccountDetails />} />
         </Route>
+        <Route path="scoreboard" element={<Scoreboard />} />
+        <Route path="scoreboard/:attemptId" element={<Result />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="*" element={<NotFound />} />

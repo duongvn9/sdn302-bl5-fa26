@@ -485,6 +485,15 @@ export default function ExamRoom() {
             )}
 
             <div className="exam-result-actions">
+              {result.failReason !== 'absent' && (
+                <Button
+                  variant="outline-dark"
+                  className="exam-submit-btn"
+                  onClick={() => navigate(`/result/${attemptId}`)}
+                >
+                  Xem chi tiết bài làm
+                </Button>
+              )}
               <Button
                 variant="dark"
                 className="exam-submit-btn"
