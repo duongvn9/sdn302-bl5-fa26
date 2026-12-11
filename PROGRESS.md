@@ -26,7 +26,6 @@ Những task không phải chờ ai (phụ thuộc đã xong hết). Ưu tiên l
 | **M2.4** API thêm / sửa / xóa câu hỏi | Hiếu | |
 | **M2.5** Upload ảnh câu hỏi | Hiếu | |
 | **M3.1** API kỳ thi (CRUD + sinh mã) | Bảo | |
-| **M4.1** Trộn đề (`shuffle.js`) | Dương | |
 | **M5.0** Dữ liệu lượt thi mẫu để test thống kê | Nhất | Giúp M5 không phải chờ M4 |
 
 ---
@@ -95,7 +94,7 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 
 ## M4 — Làm bài, phần lõi (Dương)
 
-- [ ] **M4.1** `buildShuffledExam` (chọn câu theo cấu trúc đề hạng B, có câu điểm liệt; trộn câu
+- [x] **M4.1** `buildShuffledExam` (chọn câu theo cấu trúc đề hạng B, có câu điểm liệt; trộn câu
   và trộn đáp án giữ `key`) và `toClientExam` (bỏ `correctKey`). Phụ thuộc: T0.2
 - [ ] **M4.2** API `POST /attempts/join`: kiểm tra kỳ thi mở, mỗi thí sinh 1 lượt, tạo attempt
   đã trộn, đặt `deadlineAt`. Phụ thuộc: M4.1, M1.2, M3.1

@@ -3,7 +3,7 @@
 //
 // Seed gồm:
 // - 1 tài khoản admin (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD trong .env).
-// - Hạng B: 30 câu, 22 phút, đỗ >= 27 câu.
+// - Hạng B: 30 câu, 22 phút, đỗ >= 27 câu, kèm cấu trúc đề theo chương.
 // - 6 chủ đề = 6 chương của bộ 600 câu.
 // - 600 câu hỏi từ data/questions/questions.json.
 //
@@ -44,14 +44,7 @@ async function seed() {
     console.log(`✓ Tạo admin ${env.seedAdminEmail}`);
   }
 
-  // 2. Hạng B.
-  const licenseB = await LicenseType.findOneAndUpdate(
-    { code: 'B' },
-    { code: 'B', name: 'Hạng B', numQuestions: 30, durationMinutes: 22, passScore: 27 },
-    { upsert: true, new: true }
-  );
-
-  // 3. Chủ đề theo chương -> map số chương sang _id để gắn vào câu hỏi.
+  // 2. Chủ đề theo chương -> map số chương sang _id để gắn vào câu hỏi.
   const categoryIdByChapter = {};
   for (const [chapter, name] of Object.entries(CHAPTERS)) {
     const cat = await Category.findOneAndUpdate(
@@ -61,6 +54,26 @@ async function seed() {
     );
     categoryIdByChapter[chapter] = cat._id;
   }
+
+  // 3. Hạng B. Cấu trúc đề 30 câu theo bộ 600 câu:
+  //    Ch1: 8, Ch2: 1, Ch3: 1, Ch4: 1, Ch5: 9, Ch6: 9 câu thường + 1 câu điểm liệt.
+  const B_STRUCTURE = { 1: 8, 2: 1, 3: 1, 4: 1, 5: 9, 6: 9 };
+  const licenseB = await LicenseType.findOneAndUpdate(
+    { code: 'B' },
+    {
+      code: 'B',
+      name: 'Hạng B',
+      numQuestions: 30,
+      durationMinutes: 22,
+      passScore: 27,
+      structure: Object.entries(B_STRUCTURE).map(([chapter, count]) => ({
+        category: categoryIdByChapter[chapter],
+        count,
+      })),
+      criticalCount: 1,
+    },
+    { upsert: true, new: true }
+  );
 
   // 4. Câu hỏi: upsert theo "number" (số câu gốc). Ảnh lưu thành URL do server phục vụ ở /images.
   // Cả 600 câu đều thuộc bộ đề hạng B.
