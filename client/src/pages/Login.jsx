@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Button, Form } from 'react-bootstrap';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import './Login.css';
 
@@ -23,7 +23,7 @@ export default function Login() {
     setError('');
     setSubmitting(true);
     try {
-      await login(fields.get('email'), fields.get('password'));
+      await login(fields.get('account'), fields.get('password'));
     } catch (error) {
       setError(error.response?.data?.message || 'Không thể đăng nhập. Vui lòng thử lại.');
     } finally {
@@ -40,18 +40,20 @@ export default function Login() {
 
         <section className="login-panel" aria-labelledby="login-heading">
           <div className="login-panel-content">
-            <h1 id="login-heading">Đăng nhập</h1>
-            <p className="login-intro">Sử dụng tài khoản DriveReady để tiếp tục.</p>
+            <h1 id="login-heading">Đăng nhập DriveReady</h1>
+            <p className="login-intro">Sử dụng tài khoản được cung cấp để tiếp tục.</p>
 
             {error && <Alert className="login-error" variant="danger" role="alert">{error}</Alert>}
             <Form className="login-form" onSubmit={handleSubmit} aria-busy={submitting}>
-              <Form.Group controlId="login-email">
-                <Form.Label>Email</Form.Label>
+              <Form.Group controlId="login-account">
+                <Form.Label>Tài khoản</Form.Label>
                 <Form.Control
-                  name="email"
-                  type="email"
+                  name="account"
+                  type="text"
                   autoComplete="username"
-                  placeholder="ban@example.com"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="Nhập tài khoản"
                   required
                 />
               </Form.Group>
@@ -83,10 +85,6 @@ export default function Login() {
                 {!submitting && <span aria-hidden="true">→</span>}
               </Button>
             </Form>
-
-            <p className="login-register">
-              Chưa có tài khoản? <Link to="/register" state={state}>Đăng ký</Link>
-            </p>
           </div>
         </section>
       </div>

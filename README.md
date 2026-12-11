@@ -63,12 +63,14 @@ Lệnh này bật cùng lúc server và client. Muốn chạy riêng: `cd server
 
 - http://localhost:5000/health → `{"ok":true}`
 - http://localhost:5000/images/q036.webp → hiện ảnh câu hỏi
-- Admin seed sẵn: `admin@driveready.vn` / `Admin@12345` (dùng được sau khi làm xong M1 — đăng nhập)
+- Đăng nhập admin bằng tên tài khoản trong `SEED_ADMIN_USERNAME` (mặc định là `admin`) và mật khẩu hiện tại.
 
 ## Dữ liệu
 
 Database `driveready` trên Atlas **đã seed sẵn**: hạng B (30 câu, 20 phút, đỗ ≥ 27), 6 chương (`categories`), 600 câu hỏi (60 câu điểm liệt), 1 admin.
-**Không cần chạy seed.** Chỉ chạy `npm run seed` khi lỡ làm hỏng dữ liệu câu hỏi — chạy lại an toàn, không tạo bản ghi trùng.
+Nếu admin đã được seed trước khi dự án chuyển sang đăng nhập bằng tên tài khoản, chạy `npm --prefix server run seed:admin` một lần để gán `SEED_ADMIN_USERNAME`. Giữ `SEED_ADMIN_EMAIL` trùng với email đã dùng khi seed để gán đúng tài khoản. Mật khẩu hiện tại được giữ nguyên.
+
+Sau khi đăng nhập admin, vào **Quản lý tài khoản** (`/admin/accounts`) để cấp tài khoản, đặt lại mật khẩu hoặc khóa và mở khóa. Với tài khoản cũ chưa có tên đăng nhập, nhập tên tài khoản khi đặt lại mật khẩu.
 
 - Dữ liệu gốc: `data/questions/questions.json`, ảnh: `data/questions/images/` (server phục vụ tại `/images/<file>`).
 - Key đáp án theo bộ đề gốc là `"1".."4"`; ảnh của câu hỏi nằm trong mảng `images` (có câu 2 ảnh).

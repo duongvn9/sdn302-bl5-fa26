@@ -8,6 +8,7 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  seedAdminUsername: process.env.SEED_ADMIN_USERNAME || 'admin',
   seedAdminEmail: process.env.SEED_ADMIN_EMAIL || 'admin@driveready.vn',
   seedAdminPassword: process.env.SEED_ADMIN_PASSWORD || 'Admin@12345',
 };

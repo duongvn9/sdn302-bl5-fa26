@@ -8,6 +8,20 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(AUTH_TOKEN_KEY)));
 
   useEffect(() => {
+    const interceptor = api.interceptors.response.use(undefined, (error) => {
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      // Một phản hồi chậm của phiên cũ không được xóa phiên vừa đăng nhập.
+      if (error.response?.status === 401 && error.config?.url !== '/auth/login'
+        && token && error.config?.headers?.get('Authorization') === `Bearer ${token}`) {
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        setUser(null);
+      }
+      return Promise.reject(error);
+    });
+    return () => api.interceptors.response.eject(interceptor);
+  }, []);
+
+  useEffect(() => {
     const token = localStorage.getItem(AUTH_TOKEN_KEY);
     if (!token) {
       setLoading(false);
@@ -21,12 +35,8 @@ export function AuthProvider({ children }) {
           setUser(data.user);
         }
       })
-      .catch((error) => {
-        // Chỉ xóa phiên bị máy chủ từ chối. Lỗi mạng có thể hết sau khi tải lại trang.
-        if (!controller.signal.aborted && error.response?.status === 401
-          && localStorage.getItem(AUTH_TOKEN_KEY) === token) {
-          localStorage.removeItem(AUTH_TOKEN_KEY);
-        }
+      .catch(() => {
+        // Lỗi mạng giữ lại token để thử lại khi tải trang.
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -35,24 +45,18 @@ export function AuthProvider({ children }) {
     return () => controller.abort();
   }, []);
 
-  async function startSession(path, fields) {
-    const { data } = await api.post(path, fields);
+  async function login(username, password) {
+    const { data } = await api.post('/auth/login', { username, password });
     localStorage.setItem(AUTH_TOKEN_KEY, data.token);
     setUser(data.user);
   }
 
-  const login = (email, password) => startSession('/auth/login', { email, password });
-  const register = (fullName, email, password) => startSession('/auth/register', {
-    fullName,
-    email,
-    password,
-  });
   const logout = () => {
     localStorage.removeItem(AUTH_TOKEN_KEY);
     setUser(null);
   };
 
-  const value = { user, loading, login, register, logout };
+  const value = { user, loading, login, logout };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

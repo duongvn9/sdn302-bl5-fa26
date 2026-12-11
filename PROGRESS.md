@@ -61,14 +61,16 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 
 ## M1 — Xác thực (Đạt)
 
-- [x] **M1.1** API `POST /auth/register`, `POST /auth/login`: băm mật khẩu bcrypt, phát JWT `{ id, role }`.
+- [x] **M1.1** API `POST /auth/login`: đăng nhập bằng tên tài khoản được cấp, kiểm tra mật khẩu bcrypt, phát JWT.
   Phụ thuộc: T0.2
 - [x] **M1.2** Middleware `requireAuth` (đọc `Bearer` token, gắn `req.user`, sai thì 401) và
   `requireRole` (sai quyền thì 403). Phụ thuộc: M1.1
 - [x] **M1.3** API `GET /auth/me`. Phụ thuộc: M1.2
 - [x] **M1.4** Client: interceptor gắn token trong `api/axios.js`; `AuthContext` login / logout,
   lưu token, khôi phục đăng nhập khi F5. Phụ thuộc: M1.1, M1.3
-- [x] **M1.5** Trang Login, Register; Navbar hiện menu theo vai trò. Phụ thuộc: M1.4
+- [x] **M1.5** Trang Login; Navbar hiện menu theo vai trò. Phụ thuộc: M1.4
+- [x] **M1.6** Trang và API quản lý tài khoản cho admin: xem danh sách, cấp tài khoản, đặt lại mật khẩu,
+  khóa và mở khóa. Thu hồi phiên cũ khi khóa hoặc đặt lại mật khẩu. Phụ thuộc: M1.2, M1.4
 
 ## M2 — Ngân hàng câu hỏi & quản trị (Hiếu)
 

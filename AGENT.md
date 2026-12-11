@@ -13,16 +13,13 @@ Nội dung chi tiết hơn về quy ước nằm trong [`CLAUDE.md`](./CLAUDE.md
 
 ## Quy trình bắt buộc khi làm tính năng mới
 
-1. **Lấy code mới nhất trước.** Clone repo (hoặc `git pull` trên `main`) và đọc phần code
-   liên quan để nắm hiện trạng, không làm dựa trên trí nhớ hay bản cũ.
+1. **Giữ nguyên nhánh người dùng đang mở.** Đọc code và kiểm tra trạng thái Git trước khi sửa.
+   Chỉ tạo, chuyển, cập nhật hoặc xóa nhánh khi người dùng yêu cầu rõ thao tác đó.
 2. **Lên kế hoạch trước khi code.** Liệt kê file sẽ sửa, API/model/trang bị ảnh hưởng và
    các bước làm. Chỉ bắt đầu code khi kế hoạch đã rõ.
-3. **Tạo nhánh riêng từ `main` mới nhất** rồi mới code, ví dụ `feature/m1-auth`.
-   Không code thẳng trên `main`.
-4. **Xong thì merge luôn nếu được.** Kiểm tra chạy được, push nhánh, mở PR vào `main` và
-   merge ngay khi không có xung đột (và CI xanh nếu có). Merge xong thì xóa nhánh.
-   Nếu có xung đột hoặc lỗi thì sửa trước, không ép merge.
-5. **Cập nhật `PROGRESS.md`.** Xong task nào thì tick `[x]` task đó (cùng PR) và cập nhật
+3. **Kiểm tra và bàn giao trên nhánh hiện tại.** Giữ thay đổi trong workspace để người dùng
+   xem lại. Chỉ stage, commit, push, mở PR hoặc merge khi người dùng yêu cầu rõ thao tác đó.
+4. **Cập nhật `PROGRESS.md`.** Xong task nào thì tick `[x]` task đó và cập nhật
    mục "Làm được ngay". Trước khi bắt đầu cũng xem file này để chọn task không bị chặn.
 
 ## Agent nên làm gì
@@ -39,7 +36,7 @@ Nội dung chi tiết hơn về quy ước nằm trong [`CLAUDE.md`](./CLAUDE.md
 - Không commit file `.env` hay bí mật (JWT secret, chuỗi kết nối Atlas).
 - Không đổi stack, không thêm collection/thư viện lớn khi nhóm chưa thống nhất.
 - Không "code sẵn" toàn bộ khi chỉ được yêu cầu dựng khung — hỏi lại nếu phạm vi chưa rõ.
-- Không push thẳng lên `main`; luôn đi qua nhánh riêng + PR.
+- Khi được yêu cầu push, dùng nhánh riêng và PR để đưa thay đổi vào `main`.
 - Không thêm dòng ghi công AI (Co-Authored-By, "Generated with ...") vào commit hay PR.
 
 ## Bản đồ nhanh
