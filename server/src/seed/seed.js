@@ -3,7 +3,7 @@
 //
 // Seed gồm:
 // - 1 tài khoản admin (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD trong .env).
-// - Hạng B: 30 câu, 22 phút, đỗ >= 27 câu, kèm cấu trúc đề theo chương.
+// - Hạng B: 30 câu, 20 phút, đỗ >= 27 câu, kèm cấu trúc đề theo chương.
 // - 6 chủ đề = 6 chương của bộ 600 câu.
 // - 600 câu hỏi từ data/questions/questions.json.
 //
@@ -55,7 +55,8 @@ async function seed() {
     categoryIdByChapter[chapter] = cat._id;
   }
 
-  // 3. Hạng B. Cấu trúc đề 30 câu theo bộ 600 câu:
+  // 3. Hạng B theo Thông tư 12/2025/TT-BCA (30 câu, 20 phút, đỗ >= 27) và Công văn 2262/CSGT-P5
+  //    ngày 07/5/2025 (cấu trúc đề, áp dụng từ 01/6/2025):
   //    Ch1: 8, Ch2: 1, Ch3: 1, Ch4: 1, Ch5: 9, Ch6: 9 câu thường + 1 câu điểm liệt.
   const B_STRUCTURE = { 1: 8, 2: 1, 3: 1, 4: 1, 5: 9, 6: 9 };
   const licenseB = await LicenseType.findOneAndUpdate(
@@ -64,7 +65,7 @@ async function seed() {
       code: 'B',
       name: 'Hạng B',
       numQuestions: 30,
-      durationMinutes: 22,
+      durationMinutes: 20,
       passScore: 27,
       structure: Object.entries(B_STRUCTURE).map(([chapter, count]) => ({
         category: categoryIdByChapter[chapter],

@@ -8,7 +8,7 @@ DriveReady — phần mềm **thi sát hạch lý thuyết GPLX**, đồ án mô
 (MongoDB Atlas, Express, React + React-Bootstrap, Node), xác thực **JWT**. Hiện trạng:
 mới có **khung dự án**; nghiệp vụ để trống, đánh dấu `TODO`, API trả `501`.
 
-Giả định hiện tại: thi **hạng B** (30 câu, 22 phút, đỗ ≥ 27, có câu điểm liệt).
+Giả định hiện tại: thi **hạng B** (30 câu, 20 phút, đỗ ≥ 27, có câu điểm liệt).
 Nếu đổi hạng, chỉ cần thêm bản ghi trong `license_types`.
 
 ## Bố cục & nơi đặt code
