@@ -1,15 +1,17 @@
 import { Card } from 'react-bootstrap';
+import AdminPage from './AdminPage.jsx';
 
 export default function AdminPending({ title, description }) {
   return (
-    <>
-      <header className="admin-page-heading">
-        <h1>{title}</h1>
-      </header>
-      <Card className="admin-surface admin-pending">
-        <div><span className="admin-status">Đang phát triển</span></div>
-        <p>{description}</p>
+    <AdminPage title={title}>
+      <Card className="admin-surface">
+        <Card.Header>
+          <span className="admin-status">Đang phát triển</span>
+        </Card.Header>
+        <Card.Body>
+          <Card.Text className="text-body-secondary">{description}</Card.Text>
+        </Card.Body>
       </Card>
-    </>
+    </AdminPage>
   );
 }

@@ -71,12 +71,25 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 - [x] **M1.5** Trang Login; Navbar hiện menu theo vai trò. Phụ thuộc: M1.4
 - [x] **M1.6** Trang và API quản lý tài khoản cho admin: xem danh sách, cấp tài khoản, đặt lại mật khẩu,
   khóa và mở khóa. Thu hồi phiên cũ khi khóa hoặc đặt lại mật khẩu. Phụ thuộc: M1.2, M1.4
-- [x] **M1.7** Bố cục quản trị dùng sidebar chung, đánh dấu mục hiện tại và hỗ trợ menu trên điện thoại.
+- [x] **M1.7** Bố cục quản trị dùng chung sidebar, tiêu đề và khung nội dung. Sidebar đánh dấu mục hiện tại
+  và hỗ trợ menu trên điện thoại.
   Phụ thuộc: M1.6
 - [x] **M1.8** Tìm kiếm, lọc theo vai trò và trạng thái, sắp xếp theo tên và phân trang có STT.
   Phụ thuộc: M1.6
 - [x] **M1.9** Cấp tài khoản với họ, tên đệm, tên và thông tin liên hệ (email, số điện thoại).
   Phụ thuộc: M1.6
+- [x] **M1.10** Hộp thoại chi tiết tài khoản và các thao tác quản lý, giữ bộ lọc và phân trang trên danh sách.
+  Phụ thuộc: M1.8, M1.9
+- [x] **M1.11** Tự sinh tên đăng nhập từ tên, chữ cái đầu của họ và tên đệm, kèm số thứ tự từ 1. Hiển thị mật khẩu tạm khi cấp.
+  Phụ thuộc: M1.9
+- [x] **M1.12** Điều hướng sau đăng nhập theo vai trò (`/admin`, `/candidate`), bỏ route và liên kết đến các trang giữ chỗ.
+  Phụ thuộc: M1.5
+- [x] **M1.13** Giao diện trang thí sinh với hồ sơ tài khoản, trạng thái vào thi và điều hướng đăng xuất.
+  Phụ thuộc: M1.12
+- [x] **M1.14** Lưu họ, tên đệm và tên riêng trong model User. Ghép tên hiển thị khi trả API và hỗ trợ hồ sơ cũ.
+  Phụ thuộc: M1.9
+- [x] **M1.15** Bắt buộc đổi mật khẩu tạm khi đăng nhập, kiểm tra mật khẩu mới trên form và thu hồi phiên cũ sau khi đổi.
+  Phụ thuộc: M1.11, M1.12
 
 ## M2 — Ngân hàng câu hỏi & quản trị (Hiếu)
 

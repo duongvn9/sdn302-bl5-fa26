@@ -1,20 +1,18 @@
 import { useState } from 'react';
 import { Alert, Button, Form } from 'react-bootstrap';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
+import { changePasswordPath, roleHome } from '../authNavigation.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import './Login.css';
 
 export default function Login() {
   const { user, loading, login } = useAuth();
-  const { state } = useLocation();
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   if (user) {
-    const canReturn = state?.from && (!state.role || state.role === user.role);
-    const destination = canReturn ? state.from : user.role === 'admin' ? '/admin' : '/join';
-    return <Navigate to={destination} replace />;
+    return <Navigate to={user.mustChangePassword ? changePasswordPath : roleHome[user.role]} replace />;
   }
 
   async function handleSubmit(event) {

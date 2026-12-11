@@ -47,8 +47,18 @@ export function AuthProvider({ children }) {
 
   async function login(username, password) {
     const { data } = await api.post('/auth/login', { username, password });
-    localStorage.setItem(AUTH_TOKEN_KEY, data.token);
-    setUser(data.user);
+    saveSession(data);
+  }
+
+  async function changePassword(password) {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    const { data } = await api.patch('/auth/password', { password });
+    if (token === localStorage.getItem(AUTH_TOKEN_KEY)) saveSession(data);
+  }
+
+  function saveSession({ token, user }) {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    setUser(user);
   }
 
   const logout = () => {
@@ -56,7 +66,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const value = { user, loading, login, logout };
+  const value = { user, loading, login, changePassword, logout };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
