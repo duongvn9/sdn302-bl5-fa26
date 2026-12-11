@@ -100,3 +100,40 @@ test('toClientExam bỏ correctKey và isCritical, giữ đáp án đã chọn',
   assert.ok(!json.includes('isCritical'));
   assert.deepEqual(client.questions[0].options, questions[0].options);
 });
+
+test('đảm bảo mỗi đề random có ít nhất 3 câu có hình ảnh sa hình thật khi bật minImageCount = 3', () => {
+  const saHinhBank = [
+    ...bank,
+    ...[486, 487, 488, 489].map((num) => ({
+      _id: `sa-${num}`,
+      number: num,
+      content: `Sa hình ${num}`,
+      images: [`/images/q${num}.webp`],
+      category: 'c3',
+      isCritical: false,
+      options: [
+        { key: '1', text: 'sai' },
+        { key: '2', text: 'đúng' },
+      ],
+      correctKey: '2',
+    })),
+  ];
+
+  // Kiểm tra cả trường hợp có structure lẫn random không có structure
+  for (let run = 0; run < 10; run++) {
+    const structuredExam = buildShuffledExam(saHinhBank, license, { minImageCount: 3 });
+    assert.ok(structuredExam.filter((q) => q.images.length > 0).length >= 3);
+
+    const freeRandomExam = buildShuffledExam(
+      saHinhBank,
+      { numQuestions: 10, criticalCount: 1, structure: [] },
+      { minImageCount: 3 }
+    );
+    assert.equal(freeRandomExam.length, 10);
+    assert.equal(freeRandomExam.filter((q) => q.isCritical).length, 1);
+    assert.ok(freeRandomExam.filter((q) => q.images.length > 0).length >= 3);
+  }
+
+  // Ngân hàng không có câu ảnh sa hình nào thì phải báo lỗi rõ ràng
+  assert.throws(() => buildShuffledExam(bank, license, { minImageCount: 3 }), /hình ảnh sa hình/);
+});
