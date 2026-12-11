@@ -38,6 +38,13 @@ const examAttemptSchema = new mongoose.Schema(
     submittedAt: { type: Date, default: null },
     score: { type: Number, default: 0 }, // số câu đúng
     passed: { type: Boolean, default: false },
+    missedCritical: { type: Boolean, default: false }, // sai hoặc bỏ trống câu điểm liệt -> trượt
+    // Lý do bị đánh trượt đặc biệt: 'tab_switch' (thoát khỏi tab thi) hoặc 'absent' (vắng mặt trong ca).
+    failReason: {
+      type: String,
+      enum: [null, 'tab_switch', 'absent'],
+      default: null,
+    },
   },
   { timestamps: true }
 );

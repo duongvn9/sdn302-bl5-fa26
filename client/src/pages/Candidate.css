@@ -141,6 +141,37 @@
   color: #52665c;
 }
 
+.candidate-nav-item.nav-link {
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #d3e5da;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.candidate-nav-item.nav-link:hover {
+  background: #1d4337;
+  color: #ffffff;
+}
+
+.candidate-nav-item.nav-link.active {
+  background: #d5efb5;
+  color: #102d25;
+}
+
+.candidate-shift-item {
+  padding: 14px 16px;
+  border: 1px solid #d4e0d8;
+  border-radius: 12px;
+  background: #f9fbf9;
+}
+
+.candidate-join-btn.btn {
+  min-height: 40px;
+  font-weight: 650;
+  border-radius: 8px;
+}
+
 @media (max-width: 767px) {
   .candidate-shell.container-fluid {
     padding-inline: 16px;

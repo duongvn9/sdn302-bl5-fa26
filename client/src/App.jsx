@@ -9,12 +9,15 @@ import { useAuth } from './context/AuthContext.jsx';
 import Login from './pages/Login.jsx';
 import ChangePassword from './pages/ChangePassword.jsx';
 import Home from './pages/Home.jsx';
+import JoinExam from './pages/JoinExam.jsx';
+import ExamRoom from './pages/ExamRoom.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 // Trang quản trị (admin)
 import Dashboard from './pages/admin/Dashboard.jsx';
 import Accounts from './pages/admin/Accounts.jsx';
 import AccountDetails from './pages/admin/AccountDetails.jsx';
+import ExamEvents from './pages/admin/ExamEvents.jsx';
 
 function RoleHomeRedirect() {
   const { user } = useAuth();
@@ -37,6 +40,24 @@ export default function App() {
         }
       />
       <Route
+        path="/join"
+        element={
+          <ProtectedRoute role="candidate">
+            <Navbar />
+            <JoinExam />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/exam/:attemptId"
+        element={
+          <ProtectedRoute role="candidate">
+            <Navbar />
+            <ExamRoom />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path={roleHome.admin}
         element={
           <ProtectedRoute role="admin">
@@ -45,6 +66,7 @@ export default function App() {
         }
       >
         <Route index element={<Dashboard />} />
+        <Route path="exam-events" element={<ExamEvents />} />
         <Route path="accounts" element={<Accounts />}>
           <Route path=":accountId" element={<AccountDetails />} />
         </Route>
