@@ -20,9 +20,7 @@ Những task không phải chờ ai (phụ thuộc đã xong hết). Ưu tiên l
 
 | Task | Người làm | Ghi chú |
 |------|-----------|---------|
-| **M1.1** API đăng ký / đăng nhập | Đạt | **Ưu tiên số 1** — chặn M1.2 |
-| **M1.2** Middleware `requireAuth` / `requireRole` | Đạt | **Ưu tiên số 1** — hiện trả 501 nên mọi API cần đăng nhập đều bị chặn |
-| **M2.1** API chủ đề (categories) | Hiếu | Test tạm bằng cách bỏ middleware ở route khi M1.2 chưa xong |
+| **M2.1** API chủ đề (categories) | Hiếu | |
 | **M2.2** API hạng bằng (license-types) | Hiếu | |
 | **M2.3** API danh sách / chi tiết câu hỏi | Hiếu | |
 | **M2.4** API thêm / sửa / xóa câu hỏi | Hiếu | |
@@ -64,14 +62,14 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 
 ## M1 — Xác thực (Đạt)
 
-- [ ] **M1.1** API `POST /auth/register`, `POST /auth/login`: băm mật khẩu bcrypt, phát JWT `{ id, role }`.
+- [x] **M1.1** API `POST /auth/register`, `POST /auth/login`: băm mật khẩu bcrypt, phát JWT `{ id, role }`.
   Phụ thuộc: T0.2
-- [ ] **M1.2** Middleware `requireAuth` (đọc `Bearer` token, gắn `req.user`, sai thì 401) và
+- [x] **M1.2** Middleware `requireAuth` (đọc `Bearer` token, gắn `req.user`, sai thì 401) và
   `requireRole` (sai quyền thì 403). Phụ thuộc: M1.1
-- [ ] **M1.3** API `GET /auth/me`. Phụ thuộc: M1.2
-- [ ] **M1.4** Client: interceptor gắn token trong `api/axios.js`; `AuthContext` login / logout,
+- [x] **M1.3** API `GET /auth/me`. Phụ thuộc: M1.2
+- [x] **M1.4** Client: interceptor gắn token trong `api/axios.js`; `AuthContext` login / logout,
   lưu token, khôi phục đăng nhập khi F5. Phụ thuộc: M1.1, M1.3
-- [ ] **M1.5** Trang Login, Register; Navbar hiện menu theo vai trò. Phụ thuộc: M1.4
+- [x] **M1.5** Trang Login, Register; Navbar hiện menu theo vai trò. Phụ thuộc: M1.4
 
 ## M2 — Ngân hàng câu hỏi & quản trị (Hiếu)
 
