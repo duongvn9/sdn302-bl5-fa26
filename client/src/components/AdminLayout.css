@@ -23,6 +23,7 @@
 
 .admin-sidebar.offcanvas-lg {
   --admin-sidebar-gutter: 16px;
+  --admin-sidebar-mark-size: 36px;
   --bs-offcanvas-width: min(300px, 90vw);
   --bs-offcanvas-bg: var(--admin-sidebar-bg);
   --bs-offcanvas-color: #eff7f0;
@@ -51,8 +52,7 @@
   margin-inline: var(--admin-sidebar-gutter);
 }
 
-.admin-brand,
-.admin-profile {
+.admin-brand {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -80,8 +80,8 @@
 .admin-brand-mark,
 .admin-avatar {
   display: grid;
-  flex: 0 0 36px;
-  height: 36px;
+  flex: 0 0 var(--admin-sidebar-mark-size);
+  height: var(--admin-sidebar-mark-size);
   place-items: center;
   border-radius: 11px;
   background: #d5efb5;
@@ -212,6 +212,19 @@
   border-top: 1px solid #345246;
 }
 
+.admin-profile,
+.admin-logout.admin-nav-link {
+  display: grid;
+  grid-template-columns: var(--admin-sidebar-mark-size) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding-inline: 8px;
+}
+
+.admin-logout svg {
+  justify-self: center;
+}
+
 .admin-avatar {
   background: #284d3e;
   color: #e6f4d7;
@@ -220,7 +233,6 @@
 }
 
 .admin-profile-name {
-  flex: 1;
   min-width: 0;
   font-size: var(--admin-compact-font-size);
 }
@@ -260,12 +272,12 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  min-height: 42px;
   gap: 16px;
   margin-bottom: 26px;
 }
 
-.admin-page-heading h1,
-.admin-overview-hero h1 {
+.admin-page-heading h1 {
   margin: 0;
   font-size: 1.625rem;
   font-weight: 700;
@@ -273,77 +285,28 @@
   line-height: 1.15;
 }
 
-.admin-overview-hero {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-content: center;
-  gap: 14px;
-  min-height: 248px;
-  padding: 48px;
-  border-radius: 22px;
-  background: #13352a url('../pages/assets/login-mountain-pass.jpg') right 48% / cover no-repeat;
-  color: #f2f8ec;
-}
-
-.admin-overview-hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: rgb(19 53 42 / 72%);
-  content: '';
-}
-
-.admin-overview-hero p {
-  max-width: 34ch;
-  margin: 0;
-  color: #d6ebda;
-  line-height: 1.65;
-}
-
-.admin-overview-status {
-  margin-top: 32px;
-}
-
-.admin-overview-status h2 {
-  margin: 0 0 16px;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.admin-overview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.admin-overview-tile,
 .admin-surface.card {
+  --admin-card-inset: 16px;
+  --bs-card-border-color: var(--admin-border);
+  --bs-card-border-radius: 16px;
+  --bs-card-bg: #fff;
+  --bs-card-cap-bg: #fff;
+  --bs-card-cap-padding-x: var(--admin-card-inset);
+  --bs-card-cap-padding-y: 16px;
+  --bs-card-spacer-x: var(--admin-card-inset);
+  --bs-card-spacer-y: 16px;
   overflow: hidden;
-  border: 1px solid var(--admin-border);
-  border-radius: 16px;
-  background: #fff;
 }
 
-.admin-overview-tile {
-  padding: 22px;
+@media (min-width: 768px) {
+  .admin-surface.card {
+    --admin-card-inset: 24px;
+  }
 }
 
-.admin-overview-tile h3 {
-  margin: 13px 0 7px;
+.admin-card-title {
   font-size: var(--admin-body-font-size);
   font-weight: 700;
-}
-
-.admin-overview-tile p,
-.admin-pending p {
-  margin: 0;
-  color: var(--admin-muted);
-  font-size: var(--admin-compact-font-size);
 }
 
 .admin-status {
@@ -371,20 +334,25 @@
   color: #26563d;
 }
 
-.admin-pending {
-  padding: 24px;
-}
-
-.admin-pending p {
-  margin-top: 12px;
-}
-
 .admin-layout .table,
 .admin-layout .form-select-sm {
   font-size: var(--admin-compact-font-size);
 }
 
-.admin-layout .table .badge {
+.admin-account-table > :is(thead, tbody) > tr > * {
+  padding-inline: 12px;
+  border-color: var(--admin-border);
+}
+
+.admin-account-table > :is(thead, tbody) > tr > * + * {
+  border-inline-start: 1px solid var(--admin-border);
+}
+
+.admin-account-table > tbody > tr:last-child > * {
+  border-bottom-width: 0;
+}
+
+:is(.admin-layout, .admin-account-dialog) .badge {
   --bs-badge-font-size: var(--admin-small-font-size);
 }
 
@@ -470,10 +438,6 @@
 
   .admin-main {
     padding: 24px 20px;
-  }
-
-  .admin-overview-hero {
-    padding: 24px;
   }
 
   .admin-mobile-bar {

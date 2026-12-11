@@ -1,33 +1,21 @@
-// Thanh điều hướng trên cùng, hiển thị liên kết theo vai trò.
-import { Navbar as BsNavbar, Nav, Container } from 'react-bootstrap';
+// Thanh điều hướng của trang thí sinh.
+import { Button, Navbar as BsNavbar, Container } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import { roleHome } from '../authNavigation.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Navbar() {
-  const { user, loading, logout } = useAuth();
+  const { logout } = useAuth();
 
   return (
-    <BsNavbar bg="dark" variant="dark" expand="lg">
-      <Container>
-        <BsNavbar.Brand as={Link} to="/">
+    <BsNavbar variant="dark" className="candidate-navbar">
+      <Container fluid className="candidate-shell">
+        <BsNavbar.Brand as={Link} to={roleHome.candidate}>
           DriveReady
         </BsNavbar.Brand>
-        <BsNavbar.Toggle aria-controls="main-navigation" />
-        <BsNavbar.Collapse id="main-navigation">
-          <Nav className="me-auto">
-            {user?.role === 'candidate' && <Nav.Link as={Link} to="/join">Vào thi</Nav.Link>}
-            {user?.role === 'admin' && <Nav.Link as={Link} to="/admin">Quản trị</Nav.Link>}
-          </Nav>
-          {!loading && (
-            <Nav>
-              {user ? (
-                <Nav.Link as="button" type="button" onClick={logout}>Đăng xuất</Nav.Link>
-              ) : (
-                <Nav.Link as={Link} to="/login">Đăng nhập</Nav.Link>
-              )}
-            </Nav>
-          )}
-        </BsNavbar.Collapse>
+        <Button type="button" variant="outline-light" className="candidate-logout" onClick={logout}>
+          Đăng xuất
+        </Button>
       </Container>
     </BsNavbar>
   );

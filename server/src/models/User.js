@@ -4,12 +4,21 @@ import bcrypt from 'bcryptjs';
 
 export const usernamePattern = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 
+export function joinName({ familyName, middleName, givenName }) {
+  return [familyName, middleName, givenName].filter(Boolean).join(' ');
+}
+
 const userSchema = new mongoose.Schema(
   {
-    fullName: { type: String, required: true, trim: true },
     familyName: { type: String, trim: true },
     middleName: { type: String, trim: true },
-    givenName: { type: String, trim: true },
+    givenName: {
+      type: String,
+      trim: true,
+      required() {
+        return !this.get('fullName');
+      },
+    },
     // Cho phép các tài khoản cũ chưa được cấp tên đăng nhập cùng tồn tại trong DB.
     username: {
       type: String,
@@ -25,6 +34,7 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ['admin', 'candidate'], default: 'candidate' },
     locked: { type: Boolean, default: false },
+    mustChangePassword: { type: Boolean, default: false },
     sessionVersion: { type: Number, default: 0 },
   },
   { timestamps: true }
@@ -36,10 +46,10 @@ userSchema.statics.hashPassword = function (password) {
 };
 
 userSchema.statics.createWithPassword = async function ({
-  fullName, familyName, middleName, givenName, username, email, phoneNumber, password, role,
+  familyName, middleName, givenName, username, email, phoneNumber, password, role,
 }) {
   const passwordHash = await this.hashPassword(password);
-  return this.create({ fullName, familyName, middleName, givenName, username, email, phoneNumber, passwordHash, role });
+  return this.create({ familyName, middleName, givenName, username, email, phoneNumber, passwordHash, role });
 };
 
 // So khớp mật khẩu khi đăng nhập.
@@ -51,7 +61,8 @@ userSchema.methods.checkPassword = function (password) {
 userSchema.methods.toSafeJSON = function () {
   return {
     id: this._id,
-    fullName: this.fullName,
+    // Chỉ ghép tên khi trả API. Hồ sơ cũ có thể vẫn lưu tên trong trường fullName.
+    fullName: joinName(this) || this.get('fullName'),
     familyName: this.familyName,
     middleName: this.middleName,
     givenName: this.givenName,
@@ -60,6 +71,7 @@ userSchema.methods.toSafeJSON = function () {
     phoneNumber: this.phoneNumber,
     role: this.role,
     locked: this.locked,
+    mustChangePassword: this.mustChangePassword,
   };
 };
 
