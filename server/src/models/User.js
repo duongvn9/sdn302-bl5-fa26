@@ -2,20 +2,38 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+export const usernamePattern = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+
 const userSchema = new mongoose.Schema(
   {
     fullName: { type: String, required: true, trim: true },
+    // Cho phép các tài khoản cũ chưa được cấp tên đăng nhập cùng tồn tại trong DB.
+    username: {
+      type: String,
+      required: true,
+      unique: true,
+      sparse: true,
+      lowercase: true,
+      trim: true,
+      match: usernamePattern,
+    },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ['admin', 'candidate'], default: 'candidate' },
+    locked: { type: Boolean, default: false },
+    sessionVersion: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
 
 // Hàm tiện ích: tạo user mới từ mật khẩu thô (tự băm bằng bcrypt).
-userSchema.statics.createWithPassword = async function ({ fullName, email, password, role }) {
-  const passwordHash = await bcrypt.hash(password, 10);
-  return this.create({ fullName, email, passwordHash, role });
+userSchema.statics.hashPassword = function (password) {
+  return bcrypt.hash(password, 10);
+};
+
+userSchema.statics.createWithPassword = async function ({ fullName, username, email, password, role }) {
+  const passwordHash = await this.hashPassword(password);
+  return this.create({ fullName, username, email, passwordHash, role });
 };
 
 // So khớp mật khẩu khi đăng nhập.
@@ -28,8 +46,10 @@ userSchema.methods.toSafeJSON = function () {
   return {
     id: this._id,
     fullName: this.fullName,
+    username: this.username,
     email: this.email,
     role: this.role,
+    locked: this.locked,
   };
 };
 

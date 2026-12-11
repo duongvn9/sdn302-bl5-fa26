@@ -10,7 +10,6 @@ async function start() {
       throw new Error('Thiếu JWT_SECRET trong file .env');
     }
     await connectDB(env.mongoUri);
-    // Chờ index email duy nhất trước khi nhận các yêu cầu đăng ký.
     await User.init();
     const app = createApp();
     app.listen(env.port, () => {

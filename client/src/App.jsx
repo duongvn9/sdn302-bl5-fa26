@@ -5,7 +5,6 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 
 // Trang công khai / thí sinh
 import Login from './pages/Login.jsx';
-import Register from './pages/Register.jsx';
 import JoinExam from './pages/JoinExam.jsx';
 import ExamRoom from './pages/ExamRoom.jsx';
 import Result from './pages/Result.jsx';
@@ -13,6 +12,7 @@ import NotFound from './pages/NotFound.jsx';
 
 // Trang quản trị (admin)
 import Dashboard from './pages/admin/Dashboard.jsx';
+import Accounts from './pages/admin/Accounts.jsx';
 import Questions from './pages/admin/Questions.jsx';
 import Categories from './pages/admin/Categories.jsx';
 import LicenseTypes from './pages/admin/LicenseTypes.jsx';
@@ -30,7 +30,6 @@ export default function App() {
         {/* Công khai */}
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
 
         {/* Thí sinh (cần đăng nhập) */}
         <Route
@@ -64,6 +63,14 @@ export default function App() {
           element={
             <ProtectedRoute role="admin">
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/accounts"
+          element={
+            <ProtectedRoute role="admin">
+              <Accounts />
             </ProtectedRoute>
           }
         />
