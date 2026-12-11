@@ -1,0 +1,217 @@
+.login-page {
+  --login-ink: #152a20;
+  --login-muted: #506158;
+  --login-green: #19503a;
+  --login-width: 1160px;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 32px clamp(20px, 5vw, 72px);
+  background: #f3f5ee;
+  color: var(--login-ink);
+}
+
+.login-card {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  width: 100%;
+  max-width: var(--login-width);
+  min-height: clamp(530px, 72vh, 610px);
+  overflow: hidden;
+  border: 1px solid #e1e7de;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 22px 64px -34px rgb(22 57 37 / 35%);
+}
+
+.login-hero {
+  display: flex;
+  align-items: end;
+  padding: clamp(32px, 4vw, 60px);
+  background:
+    linear-gradient(0deg, rgb(8 28 18 / 92%), rgb(8 28 18 / 0%) 68%),
+    url('./assets/login-mountain-pass.jpg') center / cover no-repeat,
+    #1e4936;
+}
+
+.login-hero p {
+  margin: 0;
+  color: #f6f9ec;
+  font-size: clamp(2.25rem, 4.3vw, 4.125rem);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+}
+
+.login-panel {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 56px clamp(28px, 5vw, 78px);
+}
+
+.login-panel-content {
+  width: 100%;
+  max-width: 384px;
+}
+
+.login-panel h1 {
+  margin: 0 0 12px;
+  font-size: clamp(2.125rem, 4vw, 3rem);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+
+.login-intro {
+  margin: 0 0 32px;
+  color: var(--login-muted);
+}
+
+.login-form {
+  display: grid;
+  gap: 20px;
+}
+
+.login-form .form-label {
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.login-form .form-control {
+  min-height: 52px;
+  padding-inline: 15px;
+  border: 1px solid #bdc9c0;
+  border-radius: 10px;
+  background: #fbfcf9;
+  color: var(--login-ink);
+}
+
+.login-form .form-control::placeholder {
+  color: #607068;
+}
+
+.login-form .form-control:focus {
+  border-color: var(--login-green);
+  box-shadow: 0 0 0 3px rgb(25 80 58 / 16%);
+}
+
+.login-password-field {
+  position: relative;
+}
+
+.login-password-field .form-control {
+  padding-right: 54px;
+}
+
+.login-password-toggle {
+  position: absolute;
+  inset: 4px 5px auto auto;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--login-muted);
+}
+
+.login-password-toggle:hover {
+  background: #ecf1e9;
+  color: var(--login-green);
+}
+
+.login-eye {
+  position: relative;
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  transform: rotate(45deg);
+  border: 1.5px solid currentColor;
+  border-radius: 75% 0;
+}
+
+.login-eye::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.login-eye-slash {
+  position: absolute;
+  width: 20px;
+  border-top: 1.5px solid currentColor;
+}
+
+.login-submit.btn {
+  --bs-btn-bg: var(--login-green);
+  --bs-btn-border-color: var(--login-green);
+  --bs-btn-hover-bg: #123f2d;
+  --bs-btn-hover-border-color: #123f2d;
+  --bs-btn-active-bg: #103625;
+  --bs-btn-active-border-color: #103625;
+  --bs-btn-disabled-bg: var(--login-green);
+  --bs-btn-disabled-border-color: var(--login-green);
+  position: relative;
+  min-height: 52px;
+  margin-top: 4px;
+  padding-inline: 42px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.login-submit span {
+  position: absolute;
+  top: 50%;
+  right: 17px;
+  transform: translateY(-50%);
+  font-size: 1.125rem;
+}
+
+.login-page :is(a, button):focus-visible {
+  outline: 2px solid var(--login-green);
+  outline-offset: 3px;
+}
+
+.login-register {
+  margin: 28px 0 0;
+  padding-top: 23px;
+  border-top: 1px solid #e2e8df;
+  color: var(--login-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.login-register a {
+  color: var(--login-green);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .login-page {
+    align-content: start;
+  }
+
+  .login-card {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+    min-height: auto;
+    border-radius: 20px;
+  }
+
+  .login-hero {
+    display: none;
+  }
+
+  .login-panel {
+    padding: 36px clamp(20px, 6vw, 40px);
+  }
+}

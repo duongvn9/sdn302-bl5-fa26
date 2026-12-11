@@ -1,10 +1,9 @@
 // Khai báo toàn bộ route của app. Mỗi route trỏ tới một trang (hiện là placeholder).
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route, useMatch } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 
 // Trang công khai / thí sinh
-import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import JoinExam from './pages/JoinExam.jsx';
@@ -21,12 +20,15 @@ import ExamEvents from './pages/admin/ExamEvents.jsx';
 import Scoreboard from './pages/admin/Scoreboard.jsx';
 
 export default function App() {
+  const isRootPage = useMatch('/');
+  const isLoginPage = useMatch('/login');
+
   return (
     <>
-      <Navbar />
+      {!isRootPage && !isLoginPage && <Navbar />}
       <Routes>
         {/* Công khai */}
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
