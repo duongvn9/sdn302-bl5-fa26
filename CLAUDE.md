@@ -47,7 +47,8 @@ Nếu đổi hạng, chỉ cần thêm bản ghi trong `license_types`.
 
 - Cài: `npm run install:all`. Chạy: `npm run dev` (server :5000, client :5173).
 - Cần `server/.env` (xem `.env.example`): `MONGODB_URI`, `JWT_SECRET`.
-- Chưa có bộ test tự động. Khi thêm logic lõi (shuffle, grading) nên viết test cho nó trước.
+- Test: `npm test` trong `server/` (dùng `node:test` có sẵn, file `*.test.js`). Khi thêm logic lõi
+  (shuffle, grading) nên viết test cho nó trước.
 - Kiểm tra nhanh server sống: `GET /health`.
 
 ## Theo dõi tiến độ (`PROGRESS.md`)
