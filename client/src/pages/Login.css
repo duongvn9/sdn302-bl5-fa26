@@ -38,7 +38,7 @@
 .login-hero p {
   margin: 0;
   color: #f6f9ec;
-  font-size: clamp(2.25rem, 4.3vw, 4.125rem);
+  font-size: clamp(1.875rem, 3.2vw, 3rem);
   font-weight: 750;
   letter-spacing: -0.055em;
   line-height: 1.1;
@@ -48,30 +48,32 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  padding: 56px clamp(28px, 5vw, 78px);
+  padding: 48px clamp(28px, 5vw, 78px);
 }
 
 .login-panel-content {
   width: 100%;
   max-width: 384px;
+  text-align: center;
 }
 
 .login-panel h1 {
-  margin: 0 0 12px;
-  font-size: clamp(2.125rem, 4vw, 3rem);
+  margin: 0 0 10px;
+  font-size: clamp(1.5rem, 2.7vw, 2.25rem);
   font-weight: 750;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
   line-height: 1.12;
 }
 
 .login-intro {
-  margin: 0 0 32px;
+  margin: 0 0 20px;
   color: var(--login-muted);
 }
 
 .login-form {
   display: grid;
   gap: 20px;
+  text-align: left;
 }
 
 .login-form .form-label {
@@ -87,6 +89,7 @@
   border-radius: 10px;
   background: #fbfcf9;
   color: var(--login-ink);
+  text-align: left;
 }
 
 .login-form .form-control::placeholder {
@@ -180,26 +183,7 @@
   outline-offset: 3px;
 }
 
-.login-register {
-  margin: 28px 0 0;
-  padding-top: 23px;
-  border-top: 1px solid #e2e8df;
-  color: var(--login-muted);
-  font-size: 0.875rem;
-  text-align: center;
-}
-
-.login-register a {
-  color: var(--login-green);
-  font-weight: 700;
-  text-underline-offset: 3px;
-}
-
 @media (max-width: 767px) {
-  .login-page {
-    align-content: start;
-  }
-
   .login-card {
     grid-template-columns: 1fr;
     max-width: 460px;

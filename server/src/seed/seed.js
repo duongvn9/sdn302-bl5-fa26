@@ -2,7 +2,7 @@
 // Chạy: npm run seed (trong thư mục server, hoặc ở thư mục gốc).
 //
 // Seed gồm:
-// - 1 tài khoản admin (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD trong .env).
+// - 1 tài khoản admin (SEED_ADMIN_USERNAME / SEED_ADMIN_PASSWORD trong .env).
 // - Hạng B: 30 câu, 20 phút, đỗ >= 27 câu, kèm cấu trúc đề theo chương.
 // - 6 chủ đề = 6 chương của bộ 600 câu.
 // - 600 câu hỏi từ data/questions/questions.json.
@@ -14,9 +14,6 @@ import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { connectDB } from '../config/db.js';
 import { User } from '../models/User.js';
-import { LicenseType } from '../models/LicenseType.js';
-import { Category } from '../models/Category.js';
-import { Question } from '../models/Question.js';
 
 const questionsFile = new URL('../../../data/questions/questions.json', import.meta.url);
 
@@ -33,16 +30,37 @@ const CHAPTERS = {
 async function seed() {
   await connectDB(env.mongoUri);
 
-  // 1. Admin: chỉ tạo khi chưa có, để không ghi đè mật khẩu admin đã đổi.
-  if (!(await User.exists({ email: env.seedAdminEmail.toLowerCase() }))) {
+  // 1. Dùng email để tìm đúng tài khoản seed cũ và giữ nguyên mật khẩu của nó.
+  await User.init();
+  const adminEmail = env.seedAdminEmail.trim().toLowerCase();
+  const existingAdmin = await User.findOne({ email: adminEmail });
+  if (existingAdmin && existingAdmin.role !== 'admin') {
+    throw new Error('SEED_ADMIN_EMAIL đang thuộc tài khoản không có quyền quản trị.');
+  }
+  if (!existingAdmin) {
     await User.createWithPassword({
       fullName: 'Quản trị viên',
-      email: env.seedAdminEmail,
+      username: env.seedAdminUsername,
+      email: adminEmail,
       password: env.seedAdminPassword,
       role: 'admin',
     });
-    console.log(`✓ Tạo admin ${env.seedAdminEmail}`);
+    console.log('✓ Tạo tài khoản quản trị.');
+  } else if (!existingAdmin.username) {
+    existingAdmin.username = env.seedAdminUsername;
+    await existingAdmin.save();
+    console.log(`✓ Đã cấp tên tài khoản ${existingAdmin.username} cho quản trị viên hiện có.`);
   }
+  if (process.argv.includes('--admin-only')) {
+    await mongoose.disconnect();
+    return;
+  }
+
+  const [{ LicenseType }, { Category }, { Question }] = await Promise.all([
+    import('../models/LicenseType.js'),
+    import('../models/Category.js'),
+    import('../models/Question.js'),
+  ]);
 
   // 2. Chủ đề theo chương -> map số chương sang _id để gắn vào câu hỏi.
   const categoryIdByChapter = {};
