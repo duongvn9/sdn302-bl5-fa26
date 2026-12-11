@@ -1,12 +1,18 @@
 // Một client axios dùng chung cho cả app.
-// TODO: tự gắn token vào header Authorization khi đã đăng nhập.
 import axios from 'axios';
+
+export const AUTH_TOKEN_KEY = 'driveready.token';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
 });
 
-// TODO: interceptor đọc token từ localStorage và thêm vào mỗi request.
-// api.interceptors.request.use((config) => { ... });
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  if (token) {
+    config.headers.set('Authorization', `Bearer ${token}`);
+  }
+  return config;
+});
 
 export default api;
