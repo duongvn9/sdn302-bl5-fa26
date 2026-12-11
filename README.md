@@ -67,7 +67,7 @@ Lệnh này bật cùng lúc server và client. Muốn chạy riêng: `cd server
 
 ## Dữ liệu
 
-Database `driveready` trên Atlas **đã seed sẵn**: hạng B (30 câu, 22 phút, đỗ ≥ 27), 6 chương (`categories`), 600 câu hỏi (60 câu điểm liệt), 1 admin.
+Database `driveready` trên Atlas **đã seed sẵn**: hạng B (30 câu, 20 phút, đỗ ≥ 27), 6 chương (`categories`), 600 câu hỏi (60 câu điểm liệt), 1 admin.
 **Không cần chạy seed.** Chỉ chạy `npm run seed` khi lỡ làm hỏng dữ liệu câu hỏi — chạy lại an toàn, không tạo bản ghi trùng.
 
 - Dữ liệu gốc: `data/questions/questions.json`, ảnh: `data/questions/images/` (server phục vụ tại `/images/<file>`).

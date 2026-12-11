@@ -6,7 +6,7 @@ const licenseTypeSchema = new mongoose.Schema(
     code: { type: String, required: true, unique: true, trim: true }, // ví dụ "B"
     name: { type: String, required: true, trim: true }, // "Hạng B"
     numQuestions: { type: Number, required: true }, // số câu mỗi đề, ví dụ 30
-    durationMinutes: { type: Number, required: true }, // thời gian làm bài, ví dụ 22
+    durationMinutes: { type: Number, required: true }, // thời gian làm bài, ví dụ 20
     passScore: { type: Number, required: true }, // số câu đúng tối thiểu để đỗ, ví dụ 27
     // Cấu trúc đề: mỗi chương (category) lấy bao nhiêu câu THƯỜNG (không tính câu điểm liệt).
     // Tổng các count + criticalCount phải bằng numQuestions (shuffle.js sẽ kiểm tra).
