@@ -73,6 +73,10 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
   khóa và mở khóa. Thu hồi phiên cũ khi khóa hoặc đặt lại mật khẩu. Phụ thuộc: M1.2, M1.4
 - [x] **M1.7** Bố cục quản trị dùng sidebar chung, đánh dấu mục hiện tại và hỗ trợ menu trên điện thoại.
   Phụ thuộc: M1.6
+- [x] **M1.8** Tìm kiếm, lọc theo vai trò và trạng thái, sắp xếp theo tên và phân trang có STT.
+  Phụ thuộc: M1.6
+- [x] **M1.9** Cấp tài khoản với họ, tên đệm, tên và thông tin liên hệ (email, số điện thoại).
+  Phụ thuộc: M1.6
 
 ## M2 — Ngân hàng câu hỏi & quản trị (Hiếu)
 

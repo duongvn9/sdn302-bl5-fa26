@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Offcanvas } from 'react-bootstrap';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import './AdminLayout.css';
 
@@ -25,6 +25,7 @@ function Icon({ path }) {
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const name = user.fullName || user.username || 'Quản trị viên';
   const initials = name.trim().split(/\s+/).slice(-2).map((word) => word[0]).join('').toUpperCase();
@@ -45,10 +46,7 @@ export default function AdminLayout() {
         <div className="admin-sidebar-body">
           <div className="admin-brand">
             <span className="admin-brand-mark" aria-hidden="true" />
-            <div>
-              <strong id="admin-brand-title">DriveReady</strong>
-              <span>Quản trị hệ thống</span>
-            </div>
+            <strong id="admin-brand-title">DriveReady</strong>
             <button className="admin-menu-close d-lg-none" type="button" aria-label="Đóng menu"
               onClick={() => setMenuOpen(false)}>
               <Icon path="m6 6 12 12 M18 6 6 18" />
@@ -69,7 +67,7 @@ export default function AdminLayout() {
             <div className="admin-profile">
               <span className="admin-avatar" aria-hidden="true">{initials}</span>
               <div className="admin-profile-name">
-                <strong>{name}</strong>
+                <strong title={name}>{name}</strong>
                 <span>Quản trị viên</span>
               </div>
             </div>
@@ -81,7 +79,7 @@ export default function AdminLayout() {
         </div>
       </Offcanvas>
 
-      <main className="admin-main">
+      <main className="admin-main" key={pathname} tabIndex={0}>
         <div className="admin-content">
           <Outlet />
         </div>
