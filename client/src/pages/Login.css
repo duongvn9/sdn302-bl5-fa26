@@ -26,22 +26,38 @@
 }
 
 .login-hero {
-  display: flex;
-  align-items: end;
-  padding: clamp(32px, 4vw, 60px);
-  background:
-    linear-gradient(0deg, rgb(8 28 18 / 92%), rgb(8 28 18 / 0%) 68%),
-    url('./assets/login-mountain-pass.jpg') center / cover no-repeat,
-    #1e4936;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  padding: 48px;
+  background: #1e4936 url('./assets/login-mountain-pass.jpg') center / cover no-repeat;
+}
+
+.login-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgb(8 28 18 / 32%);
+  content: '';
 }
 
 .login-hero p {
   margin: 0;
   color: #f6f9ec;
-  font-size: clamp(1.875rem, 3.2vw, 3rem);
+}
+
+.login-hero-brand {
+  font-size: 2.5rem;
   font-weight: 750;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.045em;
   line-height: 1.1;
+}
+
+.login-hero-tagline {
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .login-panel {
@@ -59,7 +75,7 @@
 
 .login-panel h1 {
   margin: 0 0 10px;
-  font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+  font-size: 2rem;
   font-weight: 750;
   letter-spacing: -0.04em;
   line-height: 1.12;

@@ -6,16 +6,44 @@ const password = z.string().min(8, 'Mật khẩu phải có ít nhất 8 ký t�
   (value) => Buffer.byteLength(value, 'utf8') <= 72,
   'Mật khẩu không được vượt quá 72 byte.'
 );
-const createSchema = z.object({
-  fullName: z.string().trim().min(1, 'Vui lòng nhập họ và tên.').max(120),
+const email = z.string().trim().toLowerCase().max(254).email('Email không hợp lệ.');
+const phoneNumber = z.string().trim().max(32)
+  .transform((value) => value.replace(/[\s().-]/g, ''))
+  .pipe(z.string().regex(/^\+?\d{7,15}$/, 'Số điện thoại không hợp lệ.'));
+const accountFields = z.object({
   username,
   password,
   role: z.enum(['candidate', 'admin']).default('candidate'),
 });
+const createSchema = accountFields.extend({
+  familyName: z.string().trim().min(1, 'Vui lòng nhập họ.').max(120),
+  middleName: z.string().trim().max(120).default(''),
+  givenName: z.string().trim().min(1, 'Vui lòng nhập tên.').max(120),
+  email,
+  phoneNumber,
+}).transform((fields) => ({
+  ...fields,
+  fullName: [fields.familyName, fields.middleName, fields.givenName].filter(Boolean).join(' '),
+})).refine(({ fullName }) => fullName.length <= 120, 'Họ và tên không được vượt quá 120 ký tự.');
+// Client cũ chỉ gửi fullName. Duy trì định danh và địa chỉ dự phòng cho các yêu cầu đó.
+const legacyCreateSchema = accountFields.extend({
+  fullName: z.string().trim().min(1, 'Vui lòng nhập họ và tên.').max(120),
+  email: email.optional(),
+  phoneNumber: phoneNumber.optional(),
+}).transform((fields) => ({
+  ...fields,
+  email: fields.email ?? `${fields.username}@accounts.driveready.invalid`,
+}));
 const passwordSchema = z.object({ password, username: username.optional() });
 const lockSchema = z.object({ locked: z.boolean() });
-const pageSchema = z.coerce.number().int().min(1).max(1000000).default(1);
-const pageSize = 20;
+const nameCollation = { locale: 'vi', strength: 2 };
+const listSchema = z.object({
+  page: z.coerce.number().int().min(1).max(1000000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  search: z.string().trim().max(120, 'Từ khóa không được vượt quá 120 ký tự.').default(''),
+  role: z.enum(['candidate', 'admin']).optional(),
+  status: z.enum(['active', 'locked']).optional(),
+});
 
 function invalidInput(res, result) {
   return res.status(400).json({ message: result.error.issues[0].message });
@@ -27,32 +55,59 @@ function accountNotFound(res) {
 
 function handleWriteError(res, error) {
   if (error.code === 11000) {
-    return res.status(409).json({ message: 'Tên tài khoản đã được sử dụng.' });
+    const field = error.keyPattern?.email ? 'Email' : 'Tên tài khoản';
+    return res.status(409).json({ message: `${field} đã được sử dụng.` });
   }
   throw error;
 }
 
 export async function list(req, res) {
-  const page = pageSchema.safeParse(req.query.page);
-  if (!page.success) return invalidInput(res, page);
+  const input = listSchema.safeParse(req.query);
+  if (!input.success) return invalidInput(res, input);
 
-  const [users, total] = await Promise.all([
-    User.find().select('-passwordHash').sort({ _id: -1 }).skip((page.data - 1) * pageSize).limit(pageSize),
-    User.countDocuments(),
-  ]);
-  return res.json({ users: users.map((user) => user.toSafeJSON()), total, pageSize });
+  const { page, pageSize, search, role, status } = input.data;
+  const filter = {};
+  if (search) {
+    const text = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp(text, 'i');
+    filter.$or = [{ fullName: match }, { username: match }];
+  }
+  if (role) filter.role = role;
+  // Tài khoản cũ có thể chưa có trường locked và vẫn được xem là đang hoạt động.
+  if (status) filter.locked = status === 'locked' ? true : { $ne: true };
+
+  const total = await User.countDocuments(filter).collation(nameCollation);
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(total / pageSize)));
+  // Với tài khoản cũ chỉ có fullName, dùng từ cuối trong họ tên để xếp thứ tự.
+  const legacyGivenName = {
+    $let: {
+      vars: { lastWord: { $regexFind: {
+        input: { $trim: { input: { $ifNull: ['$fullName', ''] } } },
+        regex: /\S+$/,
+      } } },
+      in: '$$lastWord.match',
+    },
+  };
+  const users = await User.aggregate([
+    { $match: filter },
+    { $project: { passwordHash: 0 } },
+    { $set: { sortName: { $ifNull: ['$givenName', legacyGivenName] } } },
+    { $sort: { sortName: 1, fullName: 1, _id: 1 } },
+    { $skip: (currentPage - 1) * pageSize },
+    { $limit: pageSize },
+  ]).collation(nameCollation);
+
+  return res.json({ users: users.map((user) => User.hydrate(user).toSafeJSON()), total, page: currentPage, pageSize });
 }
 
 export async function create(req, res) {
-  const input = createSchema.safeParse(req.body);
+  const isLegacyRequest = req.body?.fullName !== undefined
+    && req.body.familyName === undefined && req.body.givenName === undefined;
+  const input = (isLegacyRequest ? legacyCreateSchema : createSchema).safeParse(req.body);
   if (!input.success) return invalidInput(res, input);
 
   try {
-    // Giữ khóa email duy nhất của dữ liệu cũ. Tài khoản được cấp chỉ dùng username để đăng nhập.
-    const user = await User.createWithPassword({
-      ...input.data,
-      email: `${input.data.username}@accounts.driveready.invalid`,
-    });
+    const user = await User.createWithPassword(input.data);
     return res.status(201).json({ user: user.toSafeJSON() });
   } catch (error) {
     return handleWriteError(res, error);

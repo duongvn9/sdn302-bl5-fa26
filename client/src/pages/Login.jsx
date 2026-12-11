@@ -35,12 +35,13 @@ export default function Login() {
     <main className="login-page">
       <div className="login-card">
         <div className="login-hero">
-          <p>Thi sát hạch<br />lý thuyết lái xe</p>
+          <p className="login-hero-brand">DriveReady</p>
+          <p className="login-hero-tagline">Thi sát hạch lý thuyết lái xe</p>
         </div>
 
         <section className="login-panel" aria-labelledby="login-heading">
           <div className="login-panel-content">
-            <h1 id="login-heading">Đăng nhập DriveReady</h1>
+            <h1 id="login-heading">Đăng nhập</h1>
             <p className="login-intro">Sử dụng tài khoản được cung cấp để tiếp tục.</p>
 
             {error && <Alert className="login-error" variant="danger" role="alert">{error}</Alert>}
