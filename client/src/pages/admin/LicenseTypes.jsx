@@ -2,7 +2,7 @@
 // Cấu trúc đề (structure) không sửa ở trang này; khi sửa hạng bằng, form không gửi structure
 // nên phần đó được giữ nguyên.
 import { useEffect, useState } from 'react';
-import { Table, Button, Modal, Form, Alert } from 'react-bootstrap';
+import { Alert, Button, Card, Form, Modal, Spinner, Table } from 'react-bootstrap';
 import api from '../../api/axios.js';
 import AdminPage from './AdminPage.jsx';
 
@@ -10,23 +10,26 @@ const emptyForm = {
   code: '',
   name: '',
   numQuestions: 30,
-  durationMinutes: 22,
+  durationMinutes: 20,
   passScore: 27,
   criticalCount: 1,
 };
 
 export default function LicenseTypes() {
-  const [licenseTypes, setLicenseTypes] = useState([]);
+  const [licenseTypes, setLicenseTypes] = useState(null); // null = đang tải
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [show, setShow] = useState(false);
   const [editingId, setEditingId] = useState(null); // null = đang thêm mới
   const [form, setForm] = useState(emptyForm);
+  const [formError, setFormError] = useState('');
 
   async function load() {
     try {
       const res = await api.get('/license-types');
       setLicenseTypes(res.data);
     } catch (err) {
+      setLicenseTypes([]);
       setError(err.response?.data?.message || 'Không tải được danh sách hạng bằng.');
     }
   }
@@ -38,7 +41,7 @@ export default function LicenseTypes() {
   function openAdd() {
     setEditingId(null);
     setForm(emptyForm);
-    setError('');
+    setFormError('');
     setShow(true);
   }
 
@@ -52,7 +55,7 @@ export default function LicenseTypes() {
       passScore: lt.passScore,
       criticalCount: lt.criticalCount,
     });
-    setError('');
+    setFormError('');
     setShow(true);
   }
 
@@ -70,9 +73,10 @@ export default function LicenseTypes() {
         await api.post('/license-types', form);
       }
       setShow(false);
+      setNotice(editingId ? 'Đã cập nhật hạng bằng.' : 'Đã thêm hạng bằng.');
       load();
     } catch (err) {
-      setError(err.response?.data?.message || 'Không lưu được hạng bằng.');
+      setFormError(err.response?.data?.message || 'Không lưu được hạng bằng.');
     }
   }
 
@@ -81,84 +85,97 @@ export default function LicenseTypes() {
     try {
       await api.delete(`/license-types/${lt._id}`);
       setError('');
+      setNotice('Đã xóa hạng bằng.');
       load();
     } catch (err) {
       // Ví dụ 409: hạng đang có kỳ thi nên không xóa được.
+      setNotice('');
       setError(err.response?.data?.message || 'Không xóa được hạng bằng.');
     }
   }
 
   return (
-    <AdminPage title="Hạng bằng" actions={<Button onClick={openAdd}>Thêm hạng bằng</Button>}>
+    <AdminPage
+      title="Hạng bằng"
+      actions={<Button variant="success" className="admin-primary" onClick={openAdd}>Thêm hạng bằng</Button>}
+    >
+      {notice && <Alert variant="success" dismissible onClose={() => setNotice('')}>{notice}</Alert>}
+      {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
 
-      {error && !show && <Alert variant="danger">{error}</Alert>}
-
-      <Table bordered hover>
-        <thead>
-          <tr>
-            <th>Mã</th>
-            <th>Tên</th>
-            <th>Số câu</th>
-            <th>Thời gian (phút)</th>
-            <th>Điểm đỗ</th>
-            <th>Câu điểm liệt</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {licenseTypes.map((lt) => (
-            <tr key={lt._id}>
-              <td>{lt.code}</td>
-              <td>{lt.name}</td>
-              <td>{lt.numQuestions}</td>
-              <td>{lt.durationMinutes}</td>
-              <td>{lt.passScore}</td>
-              <td>{lt.criticalCount}</td>
-              <td className="text-nowrap">
-                <Button size="sm" variant="outline-primary" className="me-2" onClick={() => openEdit(lt)}>
-                  Sửa
-                </Button>
-                <Button size="sm" variant="outline-danger" onClick={() => handleDelete(lt)}>
-                  Xóa
-                </Button>
-              </td>
-            </tr>
-          ))}
-          {licenseTypes.length === 0 && (
-            <tr>
-              <td colSpan={7} className="text-center text-muted">
-                Chưa có hạng bằng nào.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </Table>
+      {licenseTypes === null ? (
+        <div className="py-5 text-center text-body-secondary" role="status">
+          <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+          Đang tải hạng bằng…
+        </div>
+      ) : (
+        <Card className="admin-surface">
+          <Card.Header className="fw-semibold">{licenseTypes.length} hạng bằng</Card.Header>
+          <Table responsive hover className="mb-0 align-middle">
+            <thead className="table-light text-center">
+              <tr>
+                <th scope="col">Mã</th>
+                <th scope="col">Tên</th>
+                <th scope="col">Số câu</th>
+                <th scope="col">Thời gian (phút)</th>
+                <th scope="col">Điểm đỗ</th>
+                <th scope="col">Câu điểm liệt</th>
+                <th scope="col" className="text-nowrap">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {licenseTypes.map((lt) => (
+                <tr key={lt._id}>
+                  <td className="text-center fw-semibold">{lt.code}</td>
+                  <td className="text-start text-break">{lt.name}</td>
+                  <td className="text-center">{lt.numQuestions}</td>
+                  <td className="text-center">{lt.durationMinutes}</td>
+                  <td className="text-center">{lt.passScore}</td>
+                  <td className="text-center">{lt.criticalCount}</td>
+                  <td className="text-center text-nowrap">
+                    <Button size="sm" variant="outline-success" className="me-2" onClick={() => openEdit(lt)}>
+                      Sửa
+                    </Button>
+                    <Button size="sm" variant="outline-danger" onClick={() => handleDelete(lt)}>
+                      Xóa
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+              {licenseTypes.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="text-center py-4">Chưa có hạng bằng nào.</td>
+                </tr>
+              )}
+            </tbody>
+          </Table>
+        </Card>
+      )}
 
       <Modal show={show} onHide={() => setShow(false)}>
         <Form onSubmit={handleSave}>
           <Modal.Header closeButton>
-            <Modal.Title>{editingId ? 'Sửa hạng bằng' : 'Thêm hạng bằng'}</Modal.Title>
+            <Modal.Title as="h2" className="h5 mb-0">{editingId ? 'Sửa hạng bằng' : 'Thêm hạng bằng'}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            {error && <Alert variant="danger">{error}</Alert>}
-            <Form.Group className="mb-3">
-              <Form.Label>Mã hạng (ví dụ B)</Form.Label>
+            {formError && <Alert variant="danger">{formError}</Alert>}
+            <Form.Group className="mb-3" controlId="license-code">
+              <Form.Label className="fw-semibold">Mã hạng (ví dụ B)</Form.Label>
               <Form.Control
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
                 required
               />
             </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Tên hạng</Form.Label>
+            <Form.Group className="mb-3" controlId="license-name">
+              <Form.Label className="fw-semibold">Tên hạng</Form.Label>
               <Form.Control
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
               />
             </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Số câu mỗi đề</Form.Label>
+            <Form.Group className="mb-3" controlId="license-num">
+              <Form.Label className="fw-semibold">Số câu mỗi đề</Form.Label>
               <Form.Control
                 type="number"
                 min={1}
@@ -167,8 +184,8 @@ export default function LicenseTypes() {
                 required
               />
             </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Thời gian làm bài (phút)</Form.Label>
+            <Form.Group className="mb-3" controlId="license-duration">
+              <Form.Label className="fw-semibold">Thời gian làm bài (phút)</Form.Label>
               <Form.Control
                 type="number"
                 min={1}
@@ -177,8 +194,8 @@ export default function LicenseTypes() {
                 required
               />
             </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Điểm đỗ (số câu đúng tối thiểu)</Form.Label>
+            <Form.Group className="mb-3" controlId="license-pass">
+              <Form.Label className="fw-semibold">Điểm đỗ (số câu đúng tối thiểu)</Form.Label>
               <Form.Control
                 type="number"
                 min={1}
@@ -187,8 +204,8 @@ export default function LicenseTypes() {
                 required
               />
             </Form.Group>
-            <Form.Group>
-              <Form.Label>Số câu điểm liệt mỗi đề</Form.Label>
+            <Form.Group controlId="license-critical">
+              <Form.Label className="fw-semibold">Số câu điểm liệt mỗi đề</Form.Label>
               <Form.Control
                 type="number"
                 min={0}
@@ -199,10 +216,8 @@ export default function LicenseTypes() {
             </Form.Group>
           </Modal.Body>
           <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShow(false)}>
-              Hủy
-            </Button>
-            <Button type="submit">Lưu</Button>
+            <Button variant="outline-secondary" onClick={() => setShow(false)}>Hủy</Button>
+            <Button type="submit" variant="success">Lưu</Button>
           </Modal.Footer>
         </Form>
       </Modal>

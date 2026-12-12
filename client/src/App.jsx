@@ -19,6 +19,9 @@ import Dashboard from './pages/admin/Dashboard.jsx';
 import Accounts from './pages/admin/Accounts.jsx';
 import AccountDetails from './pages/admin/AccountDetails.jsx';
 import ExamEvents from './pages/admin/ExamEvents.jsx';
+import Questions from './pages/admin/Questions.jsx';
+import Categories from './pages/admin/Categories.jsx';
+import LicenseTypes from './pages/admin/LicenseTypes.jsx';
 import Scoreboard from './pages/admin/Scoreboard.jsx';
 
 function RoleHomeRedirect() {
@@ -78,6 +81,9 @@ export default function App() {
       >
         <Route index element={<Dashboard />} />
         <Route path="exam-events" element={<ExamEvents />} />
+        <Route path="questions" element={<Questions />} />
+        <Route path="categories" element={<Categories />} />
+        <Route path="license-types" element={<LicenseTypes />} />
         <Route path="accounts" element={<Accounts />}>
           <Route path=":accountId" element={<AccountDetails />} />
         </Route>
