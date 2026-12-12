@@ -8,6 +8,9 @@ import './AdminLayout.css';
 const navigation = [
   { to: roleHome.admin, label: 'Tổng quan', icon: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z' },
   { to: '/admin/exam-events', label: 'Quản lý ca thi', icon: 'M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' },
+  { to: '/admin/questions', label: 'Ngân hàng câu hỏi', icon: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3 M12 17h.01' },
+  { to: '/admin/categories', label: 'Chủ đề câu hỏi', icon: 'M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z M7 7h.01' },
+  { to: '/admin/license-types', label: 'Hạng bằng', icon: 'M3 5h18v14H3z M7 10h5 M7 14h3 M16 11a2 2 0 1 0 0-.01' },
   { to: '/admin/accounts', label: 'Quản lý tài khoản', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-4 M17 3a4 4 0 0 1 0 8' },
   { to: '/admin/scoreboard', label: 'Kết quả & thống kê', icon: 'M3 3v18h18 M7 16v-4 M12 16V8 M17 16v-6' },
 ];
