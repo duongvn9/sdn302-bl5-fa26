@@ -1,5 +1,5 @@
 import { Navigate, Routes, Route } from 'react-router-dom';
-import { changePasswordPath, roleHome } from './authNavigation.js';
+import { roleHome } from './authNavigation.js';
 import AdminLayout from './components/AdminLayout.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -7,7 +7,6 @@ import { useAuth } from './context/AuthContext.jsx';
 
 // Trang công khai / thí sinh
 import Login from './pages/Login.jsx';
-import ChangePassword from './pages/ChangePassword.jsx';
 import Home from './pages/Home.jsx';
 import JoinExam from './pages/JoinExam.jsx';
 import ExamRoom from './pages/ExamRoom.jsx';
@@ -34,7 +33,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<ProtectedRoute><RoleHomeRedirect /></ProtectedRoute>} />
       <Route path="/login" element={<Login />} />
-      <Route path={changePasswordPath} element={<ChangePassword />} />
+      <Route path="/change-password" element={<Navigate to="/login" replace />} />
       <Route
         path={roleHome.candidate}
         element={

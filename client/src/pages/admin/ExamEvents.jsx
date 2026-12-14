@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Badge, Button, Card, Col, Form, Modal, Row, Spinner, Table } from 'react-bootstrap';
 import api from '../../api/axios.js';
+import AdminCreateButton from './AdminCreateButton.jsx';
 import AdminPage from './AdminPage.jsx';
 
 const SHIFT_PRESETS = {
@@ -63,13 +64,13 @@ function formatDateTimeRange(startAt, endAt) {
 
 function renderEventStatusBadge(status, manuallyClosed) {
   if (status === 'open') {
-    return <Badge bg="success">Đang diễn ra</Badge>;
+    return <Badge pill bg="success-subtle" text="success-emphasis">Đang diễn ra</Badge>;
   }
   if (status === 'scheduled') {
-    return <Badge bg="primary">Đã lên lịch (Tự mở khi đến giờ)</Badge>;
+    return <Badge pill bg="primary-subtle" text="primary-emphasis" title="Tự mở khi đến giờ">Đã lên lịch</Badge>;
   }
   return (
-    <Badge bg="secondary">
+    <Badge pill bg="secondary-subtle" text="secondary-emphasis">
       {manuallyClosed ? 'Đã đóng sớm' : 'Đã kết thúc'}
     </Badge>
   );
@@ -139,7 +140,8 @@ export default function ExamEvents() {
 
   // Chi tiết 1 ca thi đang xem kết quả / điểm danh
   const [selectedEventId, setSelectedEventId] = useState(null);
-  const [detail, setDetail] = useState(null);
+  const [loadedDetail, setDetail] = useState(null);
+  const detail = loadedDetail?.id === selectedEventId ? loadedDetail : null;
   const [detailLoading, setDetailLoading] = useState(false);
   const [rosterFilter, setRosterFilter] = useState('all');
 
@@ -464,368 +466,343 @@ export default function ExamEvents() {
     }
   }
 
-  return (
-    <AdminPage
-      title="Quản lý ca thi"
-      actions={
-        <div className="d-flex flex-wrap gap-2">
-          {selectedEventId && (
-            <Button variant="outline-secondary" onClick={() => setSelectedEventId(null)}>
-              Danh sách ca thi
-            </Button>
-          )}
-          <Button variant="success" onClick={openCreateModal}>
-            Lên lịch ca thi
-          </Button>
-        </div>
-      }
-    >
-      {notice && (
-        <Alert variant="success" dismissible onClose={() => setNotice('')}>
-          {notice}
-        </Alert>
-      )}
-      {error && (
-        <Alert variant="danger" dismissible onClose={() => setError('')}>
-          {error}
-        </Alert>
-      )}
+  const selectedEvent = detail ?? events.find((event) => event.id === selectedEventId);
+  const requiredMark = <span className="text-danger" aria-hidden="true"> *</span>;
+  const feedback = (
+    <>
+      {notice && <Alert variant="success" dismissible onClose={() => setNotice('')}>{notice}</Alert>}
+      {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
+    </>
+  );
 
-      {/* Khung chi tiết 1 ca thi: theo dõi kết quả, vi phạm thoát tab và xử lý vắng mặt */}
-      {selectedEventId ? (
-        <Card className="admin-surface">
-          <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-              <h2 className="h5 mb-1">
-                {detail?.title || 'Chi tiết ca thi'}
-                {detail?.code ? ` (Mã ca: ${detail.code})` : ''}
-              </h2>
-              {detail && (
-                <div className="small text-muted">
-                  {SHIFT_LABELS[detail.shift] || 'Ca thi'} ·{' '}
-                  {formatDateTimeRange(detail.startAt, detail.endAt)}
-                </div>
-              )}
+  return (
+    <AdminPage title="Quản lý ca thi" actions={(
+      <AdminCreateButton onClick={openCreateModal}>Lên lịch ca thi</AdminCreateButton>
+    )}>
+      {!selectedEventId && feedback}
+
+      <Card className="admin-surface">
+        <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span className="fw-semibold">{events.length.toLocaleString('vi-VN')} ca thi</span>
+          <Button
+            size="sm"
+            variant="outline-secondary"
+            disabled={loading}
+            onClick={loadEvents}
+          >
+            Làm mới
+          </Button>
+        </Card.Header>
+        <Card.Body className="p-0">
+          {loading ? (
+            <div className="text-center py-4" role="status">
+              <Spinner animation="border" size="sm" className="me-2" />
+              Đang tải lịch ca thi...
             </div>
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              {detail && renderEventStatusBadge(detail.status, detail.manuallyClosed)}
-              {detail?.status === 'open' && (
+          ) : (
+            <Table responsive hover className="admin-data-table admin-exam-events-table align-middle mb-0">
+              <colgroup>
+                <col span={2} />
+                <col className="admin-exam-code-column" />
+                <col className="admin-exam-status-column" />
+                <col />
+                <col className="admin-exam-action-column" />
+              </colgroup>
+              <thead className="table-light text-center">
+                <tr>
+                  <th scope="col">Tên ca thi</th>
+                  <th scope="col">Ca & giờ thi</th>
+                  <th scope="col">Mã ca</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Thí sinh & kết quả</th>
+                  <th scope="col">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((ev) => (
+                  <tr key={ev.id}>
+                    <th scope="row" className="text-start text-break fw-normal">
+                      <div className="fw-semibold">{ev.title}</div>
+                      <div className="small text-muted">
+                        {ev.licenseType?.name || 'Hạng B'} ({ev.licenseType?.numQuestions ?? 30} câu /{' '}
+                        {ev.licenseType?.durationMinutes ?? 20} phút, đề ngẫu nhiên)
+                      </div>
+                    </th>
+                    <td>
+                      <div className="fw-semibold">{SHIFT_LABELS[ev.shift] || 'Ca thi'}</div>
+                      <div className="small text-muted">
+                        {formatDateTimeRange(ev.startAt, ev.endAt)}
+                      </div>
+                    </td>
+                    <td className="text-center text-break text-body-secondary">{ev.code}</td>
+                    <td className="text-center">{renderEventStatusBadge(ev.status, ev.manuallyClosed)}</td>
+                    <td>
+                      <div className="small">
+                        Phân công: <strong>{ev.stats.totalAssigned}</strong> · Đã thi:{' '}
+                        <strong>{ev.stats.submittedCount}</strong> (Đỗ:{' '}
+                        <span className="text-success fw-semibold">{ev.stats.passedCount}</span>, Trượt:{' '}
+                        <span className="text-danger fw-semibold">{ev.stats.failedCount}</span>)
+                      </div>
+                      {ev.stats.absentPendingCount > 0 && (
+                        <Badge pill bg="warning-subtle" text="warning-emphasis" className="mt-1 text-wrap">
+                          {ev.stats.absentPendingCount} thí sinh vắng chưa xử lý
+                        </Badge>
+                      )}
+                    </td>
+                    <td className="text-center">
+                      <div className="admin-row-actions d-inline-flex">
+                        <Button size="sm" variant="outline-success" aria-label={`Quản lý ca thi ${ev.title}`}
+                          onClick={() => {
+                            setRosterFilter('all');
+                            setSelectedEventId(ev.id);
+                          }}>
+                          Quản lý
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {events.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="text-center text-muted py-4">
+                      Chưa có ca thi nào được lên lịch. Bấm &quot;Lên lịch ca thi&quot; để tạo ca mới và phân công thí sinh.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </Table>
+          )}
+        </Card.Body>
+      </Card>
+
+      <Modal show={Boolean(selectedEventId) && !showScheduleModal && !reassignTarget}
+        restoreFocus={!showScheduleModal && !reassignTarget}
+        onHide={() => setSelectedEventId(null)} centered scrollable size="xl" className="admin-dialog"
+        aria-labelledby="manage-exam-event-title">
+        <Modal.Header closeButton closeLabel="Đóng">
+          <Modal.Title as="h2" id="manage-exam-event-title" className="admin-dialog-title">
+            Quản lý ca thi
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {feedback}
+          {selectedEvent && (
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h3 className="admin-card-title mb-1">{selectedEvent.title}</h3>
+                <div className="small text-body-secondary">
+                  {SHIFT_LABELS[selectedEvent.shift] || 'Ca thi'} ·{' '}
+                  {formatDateTimeRange(selectedEvent.startAt, selectedEvent.endAt)} · Mã ca: {selectedEvent.code}
+                </div>
+              </div>
+              {renderEventStatusBadge(selectedEvent.status, selectedEvent.manuallyClosed)}
+            </div>
+          )}
+          {detailLoading && !detail ? (
+            <div className="text-center py-4" role="status">
+              <Spinner animation="border" size="sm" className="me-2" />
+              Đang tải danh sách thí sinh và kết quả...
+            </div>
+          ) : detail ? (
+            <>
+              <Row className="g-2 mb-3">
+                <Col xs={6} md={2}>
+                  <div className="h-100 p-2 border rounded bg-light">
+                    <div className="small text-muted">Phân công</div>
+                    <strong>{detail.stats.totalAssigned}</strong>
+                  </div>
+                </Col>
+                <Col xs={6} md={2}>
+                  <div className="h-100 p-2 border rounded bg-light">
+                    <div className="small text-muted">Đang làm bài</div>
+                    <strong className="text-success">{detail.stats.inProgressCount}</strong>
+                  </div>
+                </Col>
+                <Col xs={6} md={2}>
+                  <div className="h-100 p-2 border rounded bg-light">
+                    <div className="small text-muted">Đã có kết quả</div>
+                    <strong>{detail.stats.submittedCount}</strong>
+                  </div>
+                </Col>
+                <Col xs={6} md={2}>
+                  <div className="h-100 p-2 border rounded bg-light">
+                    <div className="small text-muted">Đỗ</div>
+                    <strong className="text-success">{detail.stats.passedCount}</strong>
+                  </div>
+                </Col>
+                <Col xs={6} md={2}>
+                  <div className="h-100 p-2 border rounded bg-light">
+                    <div className="small text-muted">Trượt</div>
+                    <strong className="text-danger">{detail.stats.failedCount}</strong>
+                  </div>
+                </Col>
+                <Col xs={6} md={2}>
+                  <div className="h-100 p-2 border rounded bg-light">
+                    <div className="small text-muted">Vắng chờ xử lý</div>
+                    <strong className="text-warning-emphasis">
+                      {detail.stats.absentPendingCount}
+                    </strong>
+                  </div>
+                </Col>
+              </Row>
+
+              {detail.stats.absentPendingCount > 0 && (
+                <Alert variant="warning" className="mb-3">
+                  Ca thi đã kết thúc và có <strong>{detail.stats.absentPendingCount}</strong> thí sinh không vào làm bài. Bạn có thể chọn <strong>Chuyển ca</strong> hoặc <strong>Đánh trượt</strong> cho từng thí sinh bên dưới.
+                </Alert>
+              )}
+
+              <div className="d-flex flex-wrap gap-2 mb-3">
                 <Button
                   size="sm"
-                  variant="outline-danger"
-                  onClick={() => handleToggleShiftStatus(detail, 'close')}
+                  variant={rosterFilter === 'all' ? 'success' : 'outline-secondary'}
+                  onClick={() => setRosterFilter('all')}
                 >
-                  Đóng ca sớm
+                  Tất cả ({detail.roster.length})
                 </Button>
-              )}
-              <Button
-                size="sm"
-                variant="outline-secondary"
-                disabled={detailLoading}
-                onClick={() => loadDetail(selectedEventId)}
-              >
-                {detailLoading ? 'Đang tải...' : 'Làm mới kết quả'}
-              </Button>
-            </div>
-          </Card.Header>
-          <Card.Body>
-            {detailLoading && !detail ? (
-              <div className="text-center py-4" role="status">
-                <Spinner animation="border" size="sm" className="me-2" />
-                Đang tải danh sách thí sinh và kết quả...
+                <Button
+                  size="sm"
+                  variant={rosterFilter === 'absent_pending' ? 'warning' : 'outline-secondary'}
+                  onClick={() => setRosterFilter('absent_pending')}
+                >
+                  Vắng chờ xử lý ({detail.stats.absentPendingCount})
+                </Button>
+                <Button
+                  size="sm"
+                  variant={rosterFilter === 'submitted' ? 'success' : 'outline-secondary'}
+                  onClick={() => setRosterFilter('submitted')}
+                >
+                  Đã có kết quả ({detail.stats.submittedCount})
+                </Button>
+                <Button
+                  size="sm"
+                  variant={rosterFilter === 'in_progress' ? 'success' : 'outline-secondary'}
+                  onClick={() => setRosterFilter('in_progress')}
+                >
+                  Đang thi ({detail.stats.inProgressCount})
+                </Button>
               </div>
-            ) : detail ? (
-              <>
-                <Row className="g-2 mb-3">
-                  <Col xs={6} md={2}>
-                    <div className="p-2 border rounded bg-light">
-                      <div className="small text-muted">Phân công</div>
-                      <strong className="fs-5">{detail.stats.totalAssigned}</strong>
-                    </div>
-                  </Col>
-                  <Col xs={6} md={2}>
-                    <div className="p-2 border rounded bg-light">
-                      <div className="small text-muted">Đang làm bài</div>
-                      <strong className="fs-5 text-primary">{detail.stats.inProgressCount}</strong>
-                    </div>
-                  </Col>
-                  <Col xs={6} md={2}>
-                    <div className="p-2 border rounded bg-light">
-                      <div className="small text-muted">Đã có kết quả</div>
-                      <strong className="fs-5">{detail.stats.submittedCount}</strong>
-                    </div>
-                  </Col>
-                  <Col xs={6} md={2}>
-                    <div className="p-2 border rounded bg-light">
-                      <div className="small text-muted">Đỗ</div>
-                      <strong className="fs-5 text-success">{detail.stats.passedCount}</strong>
-                    </div>
-                  </Col>
-                  <Col xs={6} md={2}>
-                    <div className="p-2 border rounded bg-light">
-                      <div className="small text-muted">Trượt</div>
-                      <strong className="fs-5 text-danger">{detail.stats.failedCount}</strong>
-                    </div>
-                  </Col>
-                  <Col xs={6} md={2}>
-                    <div className="p-2 border rounded bg-light">
-                      <div className="small text-muted">Vắng chờ xử lý</div>
-                      <strong className="fs-5 text-warning-emphasis">
-                        {detail.stats.absentPendingCount}
-                      </strong>
-                    </div>
-                  </Col>
-                </Row>
 
-                {detail.stats.absentPendingCount > 0 && (
-                  <Alert variant="warning" className="mb-3">
-                    Ca thi đã kết thúc và có <strong>{detail.stats.absentPendingCount}</strong> thí sinh không vào làm bài. Bạn có thể chọn <strong>Chuyển ca</strong> hoặc <strong>Đánh trượt</strong> cho từng thí sinh bên dưới.
-                  </Alert>
-                )}
-
-                <div className="d-flex flex-wrap gap-2 mb-3">
-                  <Button
-                    size="sm"
-                    variant={rosterFilter === 'all' ? 'success' : 'outline-secondary'}
-                    onClick={() => setRosterFilter('all')}
-                  >
-                    Tất cả ({detail.roster.length})
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={rosterFilter === 'absent_pending' ? 'warning' : 'outline-secondary'}
-                    onClick={() => setRosterFilter('absent_pending')}
-                  >
-                    Vắng chờ xử lý ({detail.stats.absentPendingCount})
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={rosterFilter === 'submitted' ? 'success' : 'outline-secondary'}
-                    onClick={() => setRosterFilter('submitted')}
-                  >
-                    Đã có kết quả ({detail.stats.submittedCount})
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={rosterFilter === 'in_progress' ? 'success' : 'outline-secondary'}
-                    onClick={() => setRosterFilter('in_progress')}
-                  >
-                    Đang thi ({detail.stats.inProgressCount})
-                  </Button>
-                </div>
-
-                <Table responsive bordered hover className="align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th>STT</th>
-                      <th>Thí sinh</th>
-                      <th>Tên đăng nhập</th>
-                      <th>Điểm số</th>
-                      <th>Kết quả / Ghi chú</th>
-                      <th>Nộp lúc</th>
-                      <th>Xử lý vắng mặt</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredRoster.map((row, idx) => (
-                      <tr key={row.candidate.id}>
-                        <td>{idx + 1}</td>
-                        <td className="fw-semibold">{row.candidate.fullName}</td>
-                        <td>
-                          <code>{row.candidate.username}</code>
-                        </td>
-                        <td>
-                          {row.attempt && row.attempt.status === 'submitted'
-                            ? `${row.attempt.score} / ${row.attempt.total}`
-                            : '-'}
-                        </td>
-                        <td>{renderRosterVerdict(row)}</td>
-                        <td className="small text-muted">
-                          {row.attempt?.submittedAt
-                            ? new Date(row.attempt.submittedAt).toLocaleString('vi-VN')
-                            : '-'}
-                        </td>
-                        <td className="text-nowrap">
-                          {row.state === 'absent_pending' ? (
-                            <div className="d-flex flex-wrap gap-2">
-                              <Button
-                                size="sm"
-                                variant="outline-primary"
-                                disabled={submittingAbsence}
-                                onClick={() => openReassignModal(detail.id, row.candidate)}
-                              >
-                                Chuyển ca
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline-danger"
-                                disabled={submittingAbsence}
-                                onClick={() => handleFailAbsent(detail.id, row.candidate)}
-                              >
-                                Đánh trượt
-                              </Button>
-                            </div>
-                          ) : (
-                            <span className="text-muted small">-</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                    {filteredRoster.length === 0 && (
-                      <tr>
-                        <td colSpan={7} className="text-center text-muted py-4">
-                          Không có thí sinh nào trong mục lọc này.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </Table>
-              </>
-            ) : null}
-          </Card.Body>
-        </Card>
-      ) : (
-        /* Danh sách toàn bộ các ca thi đã lên lịch */
-        <Card className="admin-surface">
-          <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span className="fw-bold">Danh sách lịch thi theo ca</span>
-            <Button
-              size="sm"
-              variant="outline-secondary"
-              disabled={loading}
-              onClick={loadEvents}
-            >
-              Làm mới
-            </Button>
-          </Card.Header>
-          <Card.Body className="p-0">
-            {loading ? (
-              <div className="text-center py-4" role="status">
-                <Spinner animation="border" size="sm" className="me-2" />
-                Đang tải lịch ca thi...
-              </div>
-            ) : (
-              <Table responsive hover className="align-middle mb-0">
-                <thead>
+              <Table responsive hover className="admin-data-table admin-exam-roster-table align-middle mb-0">
+                <colgroup>
+                  <col className="admin-exam-row-column" />
+                  <col span={2} />
+                  <col className="admin-exam-code-column" />
+                  <col span={2} />
+                  <col className="admin-exam-absence-column" />
+                </colgroup>
+                <thead className="table-light text-center">
                   <tr>
-                    <th className="ps-3">Tên ca thi</th>
-                    <th>Ca & Khung giờ</th>
-                    <th>Mã ca</th>
-                    <th>Trạng thái</th>
-                    <th>Thí sinh & Kết quả</th>
-                    <th className="pe-3">Thao tác</th>
+                    <th scope="col">STT</th>
+                    <th scope="col">Thí sinh</th>
+                    <th scope="col">Tên tài khoản</th>
+                    <th scope="col">Điểm số</th>
+                    <th scope="col">Kết quả / Ghi chú</th>
+                    <th scope="col">Nộp lúc</th>
+                    <th scope="col">Xử lý vắng mặt</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {events.map((ev) => (
-                    <tr key={ev.id}>
-                      <td className="ps-3">
-                        <div className="fw-semibold">{ev.title}</div>
-                        <div className="small text-muted">
-                          {ev.licenseType?.name || 'Hạng B'} ({ev.licenseType?.numQuestions ?? 30} câu /{' '}
-                          {ev.licenseType?.durationMinutes ?? 20} phút, đề ngẫu nhiên)
-                        </div>
+                  {filteredRoster.map((row, idx) => (
+                    <tr key={row.candidate.id}>
+                      <td className="text-center text-body-secondary">{idx + 1}</td>
+                      <th scope="row" className="fw-semibold text-break">{row.candidate.fullName}</th>
+                      <td className="text-break">{row.candidate.username}</td>
+                      <td className="text-center text-nowrap">
+                        {row.attempt && row.attempt.status === 'submitted'
+                          ? `${row.attempt.score} / ${row.attempt.total}`
+                          : '-'}
                       </td>
-                      <td>
-                        <div className="fw-semibold">{SHIFT_LABELS[ev.shift] || 'Ca thi'}</div>
-                        <div className="small text-muted">
-                          {formatDateTimeRange(ev.startAt, ev.endAt)}
-                        </div>
+                      <td className="text-break">{renderRosterVerdict(row)}</td>
+                      <td className="small text-muted">
+                        {row.attempt?.submittedAt
+                          ? new Date(row.attempt.submittedAt).toLocaleString('vi-VN')
+                          : '-'}
                       </td>
-                      <td>
-                        <code>{ev.code}</code>
-                      </td>
-                      <td>{renderEventStatusBadge(ev.status, ev.manuallyClosed)}</td>
-                      <td>
-                        <div className="small">
-                          Phân công: <strong>{ev.stats.totalAssigned}</strong> · Đã thi:{' '}
-                          <strong>{ev.stats.submittedCount}</strong> (Đỗ:{' '}
-                          <span className="text-success fw-semibold">{ev.stats.passedCount}</span>, Trượt:{' '}
-                          <span className="text-danger fw-semibold">{ev.stats.failedCount}</span>)
-                        </div>
-                        {ev.stats.absentPendingCount > 0 && (
-                          <Badge bg="warning" text="dark" className="mt-1">
-                            {ev.stats.absentPendingCount} thí sinh vắng chưa xử lý
-                          </Badge>
-                        )}
-                      </td>
-                      <td className="pe-3 text-nowrap">
-                        <div className="d-flex flex-wrap gap-1">
-                          <Button
-                            size="sm"
-                            variant="success"
-                            onClick={() => {
-                              setRosterFilter('all');
-                              setSelectedEventId(ev.id);
-                            }}
-                          >
-                            Kết quả & Điểm danh
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline-primary"
-                            onClick={() => openEditModal(ev)}
-                          >
-                            Sửa / Phân công
-                          </Button>
-                          {ev.status === 'scheduled' && (
+                      <td className="text-center">
+                        {row.state === 'absent_pending' ? (
+                          <div className="admin-row-actions d-flex flex-wrap justify-content-center gap-1">
                             <Button
                               size="sm"
                               variant="outline-success"
-                              onClick={() => handleToggleShiftStatus(ev, 'open')}
+                              disabled={submittingAbsence}
+                              onClick={() => openReassignModal(detail.id, row.candidate)}
                             >
-                              Mở ngay
+                              Chuyển ca
                             </Button>
-                          )}
-                          {ev.status === 'open' && (
-                            <Button
-                              size="sm"
-                              variant="outline-warning"
-                              onClick={() => handleToggleShiftStatus(ev, 'close')}
-                            >
-                              Đóng ca
-                            </Button>
-                          )}
-                          {ev.stats.submittedCount === 0 && ev.stats.inProgressCount === 0 && (
                             <Button
                               size="sm"
                               variant="outline-danger"
-                              onClick={() => handleDeleteEvent(ev)}
+                              disabled={submittingAbsence}
+                              onClick={() => handleFailAbsent(detail.id, row.candidate)}
                             >
-                              Xóa
+                              Đánh trượt
                             </Button>
-                          )}
-                        </div>
+                          </div>
+                        ) : (
+                          <span className="text-muted small">-</span>
+                        )}
                       </td>
                     </tr>
                   ))}
-                  {events.length === 0 && (
+                  {filteredRoster.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="text-center text-muted py-4">
-                        Chưa có ca thi nào được lên lịch. Bấm &quot;Lên lịch ca thi&quot; để tạo ca mới và phân công thí sinh.
+                      <td colSpan={7} className="text-center text-muted py-4">
+                        Không có thí sinh nào trong mục lọc này.
                       </td>
                     </tr>
                   )}
                 </tbody>
               </Table>
-            )}
-          </Card.Body>
-        </Card>
-      )}
+            </>
+          ) : null}
+        </Modal.Body>
+        <Modal.Footer className="admin-dialog-compact-footer admin-row-actions">
+          {selectedEvent && (
+            <>
+              <Button size="sm" variant="outline-secondary" disabled={detailLoading}
+                onClick={() => loadDetail(selectedEventId)}>
+                {detailLoading ? 'Đang tải…' : 'Làm mới kết quả'}
+              </Button>
+              <Button size="sm" variant="outline-success" onClick={() => openEditModal(selectedEvent)}>
+                Sửa / Phân công
+              </Button>
+              {selectedEvent.status === 'scheduled' && (
+                <Button size="sm" variant="outline-success" onClick={() => handleToggleShiftStatus(selectedEvent, 'open')}>
+                  Mở ngay
+                </Button>
+              )}
+              {selectedEvent.status === 'open' && (
+                <Button size="sm" variant="outline-danger" onClick={() => handleToggleShiftStatus(selectedEvent, 'close')}>
+                  Đóng ca sớm
+                </Button>
+              )}
+              {selectedEvent.stats.submittedCount === 0 && selectedEvent.stats.inProgressCount === 0 && (
+                <Button size="sm" variant="outline-danger" onClick={() => handleDeleteEvent(selectedEvent)}>
+                  Xóa
+                </Button>
+              )}
+            </>
+          )}
+          <Button size="sm" variant="outline-secondary" onClick={() => setSelectedEventId(null)}>Đóng</Button>
+        </Modal.Footer>
+      </Modal>
 
       {/* Modal lên lịch ca thi và chọn thí sinh phân công (không có tạo đề thủ công) */}
       <Modal
         show={showScheduleModal}
         onHide={() => !savingForm && setShowScheduleModal(false)}
         size="lg"
+        centered scrollable className="admin-dialog"
+        aria-labelledby="schedule-exam-event-title"
       >
-        <Form onSubmit={handleSaveSchedule}>
-          <Modal.Header closeButton={!savingForm}>
-            <Modal.Title as="h2" className="h5 mb-0">
+        <Form className="d-flex flex-column overflow-hidden" onSubmit={handleSaveSchedule}>
+          <Modal.Header closeButton={!savingForm} closeLabel="Đóng">
+            <Modal.Title as="h2" id="schedule-exam-event-title" className="admin-dialog-title">
               {editingEventId ? 'Cập nhật lịch ca thi & Phân công' : 'Lên lịch ca thi mới'}
             </Modal.Title>
           </Modal.Header>
-          <Modal.Body>
+          <Modal.Body className="admin-dialog-form">
             <Alert variant="info" className="py-2 small">
               Đến khung giờ đã hẹn, hệ thống sẽ <strong>tự động kích hoạt ca thi</strong>. Mỗi thí sinh được phân công khi vào thi sẽ nhận một đề Hạng B ngẫu nhiên riêng (30 câu, 20 phút, gồm 1 câu điểm liệt và ít nhất 3 câu hình ảnh sa hình thật).
             </Alert>
@@ -835,7 +812,7 @@ export default function ExamEvents() {
             <Row className="g-3 mb-3">
               <Col md={7}>
                 <Form.Group controlId="shift-title">
-                  <Form.Label className="fw-semibold">Tên ca thi</Form.Label>
+                  <Form.Label>Tên ca thi{requiredMark}</Form.Label>
                   <Form.Control
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -846,7 +823,7 @@ export default function ExamEvents() {
               </Col>
               <Col md={5}>
                 <Form.Group controlId="shift-preset">
-                  <Form.Label className="fw-semibold">Ca ấn định</Form.Label>
+                  <Form.Label>Ca ấn định</Form.Label>
                   <Form.Select
                     value={form.shift}
                     onChange={(e) => handleShiftPresetChange(e.target.value)}
@@ -864,7 +841,7 @@ export default function ExamEvents() {
             <Row className="g-3 align-items-end mb-3">
               <Col sm={4}>
                 <Form.Group controlId="shift-date">
-                  <Form.Label className="fw-semibold">Ngày thi</Form.Label>
+                  <Form.Label>Ngày thi{requiredMark}</Form.Label>
                   <Form.Control
                     type="date"
                     value={form.examDate}
@@ -875,7 +852,7 @@ export default function ExamEvents() {
               </Col>
               <Col sm={3}>
                 <Form.Group controlId="shift-start-time">
-                  <Form.Label className="fw-semibold">Giờ bắt đầu</Form.Label>
+                  <Form.Label>Giờ bắt đầu{requiredMark}</Form.Label>
                   <Form.Control
                     type="time"
                     value={form.startTime}
@@ -886,7 +863,7 @@ export default function ExamEvents() {
               </Col>
               <Col sm={3}>
                 <Form.Group controlId="shift-end-time">
-                  <Form.Label className="fw-semibold">Giờ kết thúc</Form.Label>
+                  <Form.Label>Giờ kết thúc{requiredMark}</Form.Label>
                   <Form.Control
                     type="time"
                     value={form.endTime}
@@ -911,9 +888,9 @@ export default function ExamEvents() {
 
             <div className="border rounded p-3">
               <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <Form.Label className="fw-semibold mb-0">
-                  Chọn thí sinh phân công vào ca ({form.candidateIds.length} đã chọn)
-                </Form.Label>
+                <div className="form-label mb-0">
+                  Chọn thí sinh phân công vào ca ({form.candidateIds.length} đã chọn){requiredMark}
+                </div>
                 <div className="d-flex gap-2">
                   <Button
                     type="button"
@@ -938,6 +915,7 @@ export default function ExamEvents() {
                 type="search"
                 size="sm"
                 className="mb-2"
+                aria-label="Tìm thí sinh"
                 placeholder="Tìm thí sinh theo họ tên hoặc tên đăng nhập..."
                 value={candidateSearch}
                 onChange={(e) => setCandidateSearch(e.target.value)}
@@ -974,16 +952,16 @@ export default function ExamEvents() {
               </div>
             </div>
           </Modal.Body>
-          <Modal.Footer>
+          <Modal.Footer className="admin-dialog-compact-footer">
+            <Button type="submit" variant="success" disabled={savingForm}>
+              {savingForm ? 'Đang lưu...' : editingEventId ? 'Lưu thay đổi' : 'Lên lịch ca thi'}
+            </Button>
             <Button
               variant="outline-secondary"
               disabled={savingForm}
               onClick={() => setShowScheduleModal(false)}
             >
               Hủy
-            </Button>
-            <Button type="submit" variant="success" disabled={savingForm}>
-              {savingForm ? 'Đang lưu...' : editingEventId ? 'Lưu thay đổi' : 'Lên lịch ca thi'}
             </Button>
           </Modal.Footer>
         </Form>
@@ -993,15 +971,15 @@ export default function ExamEvents() {
       <Modal
         show={Boolean(reassignTarget)}
         onHide={() => !submittingAbsence && setReassignTarget(null)}
-        centered
+        centered className="admin-dialog" aria-labelledby="reassign-exam-event-title"
       >
         <Form onSubmit={handleConfirmReassign}>
-          <Modal.Header closeButton={!submittingAbsence}>
-            <Modal.Title as="h2" className="h5 mb-0">
+          <Modal.Header closeButton={!submittingAbsence} closeLabel="Đóng">
+            <Modal.Title as="h2" id="reassign-exam-event-title" className="admin-dialog-title">
               Chuyển ca thi cho thí sinh vắng mặt
             </Modal.Title>
           </Modal.Header>
-          <Modal.Body>
+          <Modal.Body className="admin-dialog-form">
             {reassignTarget && (
               <p>
                 Thí sinh: <strong>{reassignTarget.candidate.fullName}</strong> (
@@ -1028,7 +1006,7 @@ export default function ExamEvents() {
               </Alert>
             ) : (
               <Form.Group controlId="reassign-target-event">
-                <Form.Label className="fw-semibold">Chọn ca thi chuyển đến</Form.Label>
+                <Form.Label>Chọn ca thi chuyển đến{requiredMark}</Form.Label>
                 <Form.Select
                   value={targetEventId}
                   onChange={(e) => setTargetEventId(e.target.value)}
@@ -1044,7 +1022,7 @@ export default function ExamEvents() {
               </Form.Group>
             )}
           </Modal.Body>
-          <Modal.Footer>
+          <Modal.Footer className="admin-dialog-compact-footer">
             <Button
               variant="outline-secondary"
               disabled={submittingAbsence}
@@ -1053,7 +1031,7 @@ export default function ExamEvents() {
               Đóng
             </Button>
             {availableTargetShifts.length > 0 && (
-              <Button type="submit" variant="primary" disabled={submittingAbsence}>
+              <Button type="submit" variant="success" disabled={submittingAbsence}>
                 {submittingAbsence ? 'Đang chuyển...' : 'Xác nhận chuyển ca'}
               </Button>
             )}

@@ -16,10 +16,10 @@ function IssuedCredentials({ user, initialPassword, onDone }) {
   }
 
   return (
-    <Modal show centered className="admin-account-dialog" backdrop="static" keyboard={false}
+    <Modal show centered className="admin-dialog" backdrop="static" keyboard={false}
       aria-labelledby="issued-credentials-title">
       <Modal.Header>
-        <Modal.Title id="issued-credentials-title" className="admin-account-dialog-title">Đã cấp tài khoản</Modal.Title>
+        <Modal.Title id="issued-credentials-title" className="admin-dialog-title">Đã cấp tài khoản</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <p>Gửi thông tin đăng nhập cho <strong>{user.fullName}</strong>. Mật khẩu chỉ hiển thị tại đây và người dùng phải đổi khi đăng nhập lần đầu.</p>
@@ -85,14 +85,17 @@ export default function AccountDialog({ action, onClose, onSaved }) {
     return <IssuedCredentials {...issued} onDone={() => onSaved(type, issued.user)} />;
   }
 
+  const cancelButton = <Button variant="outline-secondary" onClick={onClose} disabled={submitting}>Hủy</Button>;
+  const requiredMark = <span className="text-danger" aria-hidden="true"> *</span>;
+
   return (
-    <Modal show centered className="admin-account-dialog" onHide={onClose} backdrop={submitting ? 'static' : true} keyboard={!submitting}
+    <Modal show centered className="admin-dialog" onHide={onClose} backdrop={submitting ? 'static' : true} keyboard={!submitting}
       aria-labelledby="account-dialog-title">
       <Form onSubmit={handleSubmit}>
-        <Modal.Header closeButton={!submitting}>
-          <Modal.Title id="account-dialog-title" className="admin-account-dialog-title">{title}</Modal.Title>
+        <Modal.Header closeButton={!submitting} closeLabel="Đóng">
+          <Modal.Title id="account-dialog-title" className="admin-dialog-title">{title}</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
+        <Modal.Body className={creating ? 'admin-dialog-form' : undefined}>
           {error && <Alert variant="danger">{error}</Alert>}
           {account && (
             <p className="text-body-secondary">
@@ -103,7 +106,7 @@ export default function AccountDialog({ action, onClose, onSaved }) {
           {creating && (
             <div className="row g-3 mb-3">
               <Form.Group className="col-12 col-sm-4" controlId="account-family-name">
-                <Form.Label>Họ</Form.Label>
+                <Form.Label>Họ{requiredMark}</Form.Label>
                 <Form.Control name="familyName" autoComplete="off" maxLength={120} required />
               </Form.Group>
               <Form.Group className="col-12 col-sm-4" controlId="account-middle-name">
@@ -111,15 +114,15 @@ export default function AccountDialog({ action, onClose, onSaved }) {
                 <Form.Control name="middleName" autoComplete="off" maxLength={120} />
               </Form.Group>
               <Form.Group className="col-12 col-sm-4" controlId="account-given-name">
-                <Form.Label>Tên</Form.Label>
+                <Form.Label>Tên{requiredMark}</Form.Label>
                 <Form.Control name="givenName" autoComplete="off" maxLength={120} required />
               </Form.Group>
               <Form.Group className="col-12 col-sm-6" controlId="account-email">
-                <Form.Label>Email</Form.Label>
+                <Form.Label>Email{requiredMark}</Form.Label>
                 <Form.Control name="email" type="email" autoComplete="off" maxLength={254} required />
               </Form.Group>
               <Form.Group className="col-12 col-sm-6" controlId="account-phone">
-                <Form.Label>Số điện thoại</Form.Label>
+                <Form.Label>Số điện thoại{requiredMark}</Form.Label>
                 <Form.Control name="phoneNumber" type="tel" autoComplete="off" maxLength={32} required />
               </Form.Group>
             </div>
@@ -161,11 +164,12 @@ export default function AccountDialog({ action, onClose, onSaved }) {
           )}
           {type === 'unlock' && <p className="mb-0">Người dùng có thể đăng nhập lại bằng mật khẩu hiện tại.</p>}
         </Modal.Body>
-        <Modal.Footer>
-          <Button variant="outline-secondary" onClick={onClose} disabled={submitting}>Hủy</Button>
+        <Modal.Footer className={creating ? 'admin-dialog-compact-footer' : undefined}>
+          {!creating && cancelButton}
           <Button type="submit" variant={type === 'lock' ? 'danger' : 'success'} disabled={submitting || invalidPassword}>
             {submitting ? 'Đang lưu…' : title}
           </Button>
+          {creating && cancelButton}
         </Modal.Footer>
       </Form>
     </Modal>

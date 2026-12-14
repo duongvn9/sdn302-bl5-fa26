@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useSearchParams } from 'react-router-dom';
 import api from '../../api/axios.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import AccountDialog from './AccountDialog.jsx';
+import AdminCreateButton from './AdminCreateButton.jsx';
 import AdminPage from './AdminPage.jsx';
 
 const emptyFilters = { search: '', role: '', status: '' };
@@ -63,6 +64,7 @@ export default function Accounts() {
   const currentResponse = response?.queryKey === queryKey ? response : null;
   const result = currentResponse?.data;
   const loadError = currentResponse?.error;
+  const loading = currentResponse?.reload !== reload;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,18 +73,17 @@ export default function Accounts() {
       signal: controller.signal,
     })
       .then(({ data }) => {
-        if (!controller.signal.aborted) setResponse({ queryKey, data });
+        if (!controller.signal.aborted) setResponse({ queryKey, reload, data });
       })
       .catch((error) => {
         if (!controller.signal.aborted) {
-          setResponse({ queryKey, error: error.response?.data?.message || 'Không thể tải danh sách tài khoản.' });
+          setResponse({ queryKey, reload, error: error.response?.data?.message || 'Không thể tải danh sách tài khoản.' });
         }
       });
     return () => controller.abort();
   }, [page, pageSize, search, role, status, queryKey, reload]);
 
   function refreshAccounts() {
-    if (loadError) setResponse(null);
     setReload((count) => count + 1);
   }
 
@@ -115,13 +116,13 @@ export default function Accounts() {
 
   const currentPage = result?.page ?? page;
   const firstRow = (currentPage - 1) * (result?.pageSize ?? pageSize) + 1;
+  const lastRow = firstRow + (result?.users.length ?? 0) - 1;
+  const rowNumberDigits = String(lastRow).length;
   const hasFilters = Boolean(search || role || status);
 
   return (
     <AdminPage title="Quản lý tài khoản" actions={(
-      <Button className="admin-primary" variant="success" onClick={() => setAction({ type: 'create' })}>
-        Cấp tài khoản
-      </Button>
+      <AdminCreateButton onClick={() => setAction({ type: 'create' })}>Cấp tài khoản</AdminCreateButton>
     )}>
       <Card className="admin-surface mb-3">
         <Card.Body>
@@ -158,81 +159,101 @@ export default function Accounts() {
         </Card.Body>
       </Card>
       {notice && <Alert variant="success" dismissible onClose={() => setNotice('')}>{notice}</Alert>}
-      {loadError ? (
-        <Alert variant="danger" className="d-flex flex-wrap gap-3 align-items-center justify-content-between">
-          {loadError}
-          <Button size="sm" variant="outline-danger" onClick={refreshAccounts}>Thử lại</Button>
-        </Alert>
-      ) : !result ? (
-        <div className="py-5 text-center text-body-secondary" role="status">
-          <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
-          Đang tải tài khoản…
-        </div>
-      ) : (
-        <Card className="admin-surface">
-          <Card.Header className="fw-semibold">
-            {result.users.length > 0 && (
-              <>Hiển thị {firstRow.toLocaleString('vi-VN')}–{(firstRow + result.users.length - 1).toLocaleString('vi-VN')} trên </>
-            )}
-            {result.total.toLocaleString('vi-VN')} tài khoản
-          </Card.Header>
-          <Table responsive hover className="admin-account-table mb-0 align-middle">
-            <thead className="table-light text-center">
-              <tr>
-                <th scope="col" className="text-nowrap">STT</th>
-                <th scope="col" aria-sort="ascending">
-                  Họ và tên <span className="visually-hidden">(xếp theo tên A–Z)</span>
-                </th>
-                <th scope="col">Tên tài khoản</th>
-                <th scope="col">Vai trò</th>
-                <th scope="col">Trạng thái</th>
-                <th scope="col" className="text-nowrap">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.users.map((account, index) => (
-                <tr key={account.id}>
-                  <td className="text-center text-nowrap text-body-secondary">{firstRow + index}</td>
-                  <th scope="row" className="text-start text-break fw-semibold">
-                    {account.fullName} {account.id === user.id && <small className="text-body-secondary">(Bạn)</small>}
-                  </th>
-                  <td className="text-start text-break">
-                    {account.username || <span className="text-body-secondary">Chưa được cấp</span>}
-                  </td>
-                  <td className="text-center text-nowrap">{account.role === 'admin' ? 'Quản trị viên' : 'Thí sinh'}</td>
-                  <td className="text-center text-nowrap">
-                    <Badge pill bg={account.locked ? 'danger-subtle' : 'success-subtle'}
-                      text={account.locked ? 'danger-emphasis' : 'success-emphasis'}>
-                      {account.locked ? 'Đã khóa' : 'Hoạt động'}
-                    </Badge>
-                  </td>
-                  <td className="text-center">
-                    <div className="admin-account-actions d-inline-flex text-nowrap">
-                      <Button as={Link} to={{ pathname: `/admin/accounts/${account.id}`, search: listSearch }}
-                        state={{ fromAccounts: true }} size="sm"
-                        variant="outline-success" aria-label={`Quản lý tài khoản ${account.username || account.fullName}`}>
-                        Quản lý
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {!result.users.length && (
+      <Card className="admin-surface">
+        <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span className="fw-semibold">
+            {result ? (
+              <>
+                {result.users.length > 0 && (
+                  <>Hiển thị {firstRow.toLocaleString('vi-VN')}–{lastRow.toLocaleString('vi-VN')} trên </>
+                )}
+                {result.total.toLocaleString('vi-VN')} tài khoản
+              </>
+            ) : 'Danh sách tài khoản'}
+          </span>
+          <Button size="sm" variant="outline-secondary" disabled={loading} onClick={refreshAccounts}>
+            Làm mới
+          </Button>
+        </Card.Header>
+        {loading ? (
+          <Card.Body className="text-center py-4" role="status">
+            <Spinner animation="border" size="sm" className="me-2" aria-hidden="true" />
+            Đang tải danh sách tài khoản…
+          </Card.Body>
+        ) : loadError ? (
+          <Card.Body>
+            <Alert variant="danger" className="d-flex flex-wrap gap-3 align-items-center justify-content-between mb-0">
+              {loadError}
+              <Button size="sm" variant="outline-danger" onClick={refreshAccounts}>Thử lại</Button>
+            </Alert>
+          </Card.Body>
+        ) : (
+          <>
+            <Table responsive hover className="admin-data-table admin-account-table mb-0 align-middle">
+              <colgroup>
+                <col className="admin-account-number" style={{ '--admin-account-row-digits': rowNumberDigits }} />
+                <col span={2} />
+                <col className="admin-account-role" />
+                <col className="admin-account-status" />
+                <col className="admin-account-action" />
+              </colgroup>
+              <thead className="table-light text-center">
                 <tr>
-                  <td colSpan={6} className="text-center py-4">
-                    {hasFilters ? 'Không tìm thấy tài khoản phù hợp.' : 'Chưa có tài khoản.'}
-                  </td>
+                  <th scope="col" className="text-nowrap">STT</th>
+                  <th scope="col" aria-sort="ascending">
+                    Họ và tên <span className="visually-hidden">(xếp theo tên A–Z)</span>
+                  </th>
+                  <th scope="col">Tên tài khoản</th>
+                  <th scope="col">Vai trò</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col" className="text-nowrap">Thao tác</th>
                 </tr>
-              )}
-            </tbody>
-          </Table>
-          <AccountPagination page={currentPage} pageSize={result.pageSize} total={result.total}
-            onPageChange={(page) => {
-              if (page !== currentPage) updateView({ page });
-            }}
-            onPageSizeChange={(pageSize) => updateView({ pageSize, page: 1 })} />
-        </Card>
-      )}
+              </thead>
+              <tbody>
+                {result.users.map((account, index) => (
+                  <tr key={account.id}>
+                    <td className="text-center text-nowrap text-body-secondary">{firstRow + index}</td>
+                    <th scope="row" className="text-start text-break fw-semibold">
+                      {account.fullName} {account.id === user.id && <small className="text-body-secondary">(Bạn)</small>}
+                    </th>
+                    <td className="text-start text-break">
+                      {account.username || <span className="text-body-secondary">Chưa được cấp</span>}
+                    </td>
+                    <td className="text-center text-nowrap">{account.role === 'admin' ? 'Quản trị viên' : 'Thí sinh'}</td>
+                    <td className="text-center text-nowrap">
+                      <Badge pill bg={account.locked ? 'danger-subtle' : 'success-subtle'}
+                        text={account.locked ? 'danger-emphasis' : 'success-emphasis'}>
+                        {account.locked ? 'Đã khóa' : 'Hoạt động'}
+                      </Badge>
+                    </td>
+                    <td className="text-center">
+                      <div className="admin-row-actions d-inline-flex text-nowrap">
+                        <Button as={Link} to={{ pathname: `/admin/accounts/${account.id}`, search: listSearch }}
+                          state={{ fromAccounts: true }} size="sm"
+                          variant="outline-success" aria-label={`Quản lý tài khoản ${account.username || account.fullName}`}>
+                          Quản lý
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {!result.users.length && (
+                  <tr>
+                    <td colSpan={6} className="text-center py-4">
+                      {hasFilters ? 'Không tìm thấy tài khoản phù hợp.' : 'Chưa có tài khoản.'}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </Table>
+            <AccountPagination page={currentPage} pageSize={result.pageSize} total={result.total}
+              onPageChange={(page) => {
+                if (page !== currentPage) updateView({ page });
+              }}
+              onPageSizeChange={(pageSize) => updateView({ pageSize, page: 1 })} />
+          </>
+        )}
+      </Card>
       {action && <AccountDialog action={action} onClose={() => setAction(null)} onSaved={handleCreated} />}
       <Outlet context={refreshAccounts} />
     </AdminPage>

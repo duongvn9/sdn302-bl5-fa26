@@ -194,6 +194,30 @@
   font-size: 1.125rem;
 }
 
+.login-change-form {
+  gap: 16px;
+}
+
+.login-change-form .form-check {
+  font-size: 0.875rem;
+}
+
+.login-change-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.login-change-actions .btn {
+  margin-top: 0;
+  padding-inline: 16px;
+  border-radius: 10px;
+}
+
+.login-change-actions .login-submit {
+  flex: 1;
+}
+
 .login-page :is(a, button):focus-visible {
   outline: 2px solid var(--login-green);
   outline-offset: 3px;
