@@ -87,7 +87,7 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
   Phụ thuộc: M1.12
 - [x] **M1.14** Lưu họ, tên đệm và tên riêng trong model User. Ghép tên hiển thị khi trả API và hỗ trợ hồ sơ cũ.
   Phụ thuộc: M1.9
-- [x] **M1.15** Bắt buộc đổi mật khẩu tạm khi đăng nhập, kiểm tra mật khẩu mới trên form và thu hồi phiên cũ sau khi đổi.
+- [x] **M1.15** Bắt buộc đổi mật khẩu tạm ngay trên trang đăng nhập, kiểm tra mật khẩu mới và thu hồi phiên cũ sau khi đổi.
   Phụ thuộc: M1.11, M1.12
 
 ## M2 — Ngân hàng câu hỏi & quản trị (Hiếu)

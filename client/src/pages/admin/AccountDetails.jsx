@@ -90,10 +90,10 @@ export default function AccountDetails() {
   }
 
   return (
-    <Modal show centered scrollable size="lg" className="admin-account-dialog" onHide={closeDetails}
+    <Modal show centered scrollable size="lg" className="admin-dialog" onHide={closeDetails}
       aria-labelledby="account-details-title">
       <Modal.Header closeButton closeLabel="Đóng chi tiết tài khoản">
-        <Modal.Title id="account-details-title" className="admin-account-dialog-title">Chi tiết tài khoản</Modal.Title>
+        <Modal.Title id="account-details-title" className="admin-dialog-title">Chi tiết tài khoản</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         {notice && <Alert variant="success" dismissible onClose={() => setNotice('')}>{notice}</Alert>}
@@ -132,7 +132,7 @@ export default function AccountDetails() {
           </div>
         )}
       </Modal.Body>
-      <Modal.Footer className="admin-account-actions">
+      <Modal.Footer className="admin-row-actions">
         {account && (
           <>
             <Button size="sm" variant="outline-secondary" onClick={() => setAction({ type: 'reset', account })}>

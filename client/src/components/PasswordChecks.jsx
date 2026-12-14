@@ -1,8 +1,5 @@
 export function passwordChecks(password, confirmation) {
-  const checks = [
-    { label: 'Ít nhất 8 ký tự', passed: password.length >= 8 },
-    { label: 'Không vượt quá 72 byte', passed: password.length > 0 && new TextEncoder().encode(password).length <= 72 },
-  ];
+  const checks = [{ label: 'Ít nhất 8 ký tự', passed: password.length >= 8 }];
   if (confirmation !== undefined) {
     checks.push({ label: 'Mật khẩu xác nhận khớp', passed: Boolean(password) && password === confirmation });
   }

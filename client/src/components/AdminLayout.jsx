@@ -3,6 +3,7 @@ import { Offcanvas } from 'react-bootstrap';
 import { NavLink, Outlet, useLocation, useMatch } from 'react-router-dom';
 import { roleHome } from '../authNavigation.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import AdminScrollArea from './AdminScrollArea.jsx';
 import './AdminLayout.css';
 
 const navigation = [
@@ -55,7 +56,7 @@ export default function AdminLayout() {
             </button>
           </div>
 
-          <nav className="admin-nav" aria-label="Điều hướng quản trị">
+          <AdminScrollArea as="nav" className="admin-nav" aria-label="Điều hướng quản trị">
             {navigation.map(({ to, label, icon }) => (
               <NavLink key={to} to={to} end={to === roleHome.admin} className="admin-nav-link"
                 onClick={() => setMenuOpen(false)}>
@@ -63,7 +64,7 @@ export default function AdminLayout() {
                 {label}
               </NavLink>
             ))}
-          </nav>
+          </AdminScrollArea>
 
           <div className="admin-sidebar-footer">
             <div className="admin-profile">
@@ -81,11 +82,11 @@ export default function AdminLayout() {
         </div>
       </Offcanvas>
 
-      <main className="admin-main" key={accountSection?.pathnameBase ?? pathname} tabIndex={0}>
+      <AdminScrollArea as="main" className="admin-main" key={accountSection?.pathnameBase ?? pathname} tabIndex={0}>
         <div className="admin-content">
           <Outlet />
         </div>
-      </main>
+      </AdminScrollArea>
     </div>
   );
 }
