@@ -1,9 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import { User, joinName, usernamePattern } from '../models/User.js';
+import { User, joinName, nameWithoutNumbers, usernamePattern } from '../models/User.js';
 import { newPasswordSchema } from '../utils/passwordRules.js';
 
 const username = z.string().trim().toLowerCase().regex(usernamePattern, 'Tên tài khoản không hợp lệ.');
+const namePart = z.string().trim().max(120).regex(...nameWithoutNumbers);
 const email = z.string().trim().toLowerCase().max(254).email('Email không hợp lệ.');
 const phoneNumber = z.string().trim().max(32)
   .transform((value) => value.replace(/[\s().-]/g, ''))
@@ -12,15 +13,15 @@ const accountFields = z.object({
   role: z.enum(['candidate', 'admin']).default('candidate'),
 });
 const createSchema = accountFields.extend({
-  familyName: z.string().trim().min(1, 'Vui lòng nhập họ.').max(120),
-  middleName: z.string().trim().max(120).default(''),
-  givenName: z.string().trim().min(1, 'Vui lòng nhập tên.').max(120),
+  familyName: namePart.min(1, 'Vui lòng nhập họ.'),
+  middleName: namePart.default(''),
+  givenName: namePart.min(1, 'Vui lòng nhập tên.'),
   email,
   phoneNumber,
 }).refine((fields) => joinName(fields).length <= 120, 'Họ và tên không được vượt quá 120 ký tự.');
 // Client cũ có thể chỉ gửi fullName thay cho ba trường họ tên.
 const legacyCreateSchema = accountFields.extend({
-  fullName: z.string().trim().min(1, 'Vui lòng nhập họ và tên.').max(120),
+  fullName: namePart.min(1, 'Vui lòng nhập họ và tên.'),
   email: email.optional(),
   phoneNumber: phoneNumber.optional(),
 }).transform(({ fullName, ...fields }) => {

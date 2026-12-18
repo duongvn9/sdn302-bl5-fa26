@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
 export const usernamePattern = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+export const nameWithoutNumbers = [/^[^\p{N}]*$/u, 'Họ và tên không được chứa chữ số.'];
 
 export function joinName({ familyName, middleName, givenName }) {
   return [familyName, middleName, givenName].filter(Boolean).join(' ');
@@ -10,11 +11,12 @@ export function joinName({ familyName, middleName, givenName }) {
 
 const userSchema = new mongoose.Schema(
   {
-    familyName: { type: String, trim: true },
-    middleName: { type: String, trim: true },
+    familyName: { type: String, trim: true, match: nameWithoutNumbers },
+    middleName: { type: String, trim: true, match: nameWithoutNumbers },
     givenName: {
       type: String,
       trim: true,
+      match: nameWithoutNumbers,
       required() {
         return !this.get('fullName');
       },
