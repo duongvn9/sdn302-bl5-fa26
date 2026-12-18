@@ -5,7 +5,7 @@ import { ExamEvent } from '../models/ExamEvent.js';
 import { ExamAttempt } from '../models/ExamAttempt.js';
 import { LicenseType } from '../models/LicenseType.js';
 import { User } from '../models/User.js';
-import { create, failAbsent, reassignAbsent } from './examEvent.controller.js';
+import { create, failAbsent, reassignAbsent, update } from './examEvent.controller.js';
 
 const ADMIN_ID = '507f1f77bcf86cd799439001';
 const CANDIDATE_1 = '507f1f77bcf86cd799439011';
@@ -188,4 +188,40 @@ test('reassignAbsent: chuyển thí sinh vắng mặt từ ca đã đóng sang c
   assert.equal(String(sourceEvent.assignedCandidates[0].reassignedToEvent), EVENT_2);
   assert.equal(targetEvent.assignedCandidates.length, 1);
   assert.equal(String(targetEvent.assignedCandidates[0].candidate), CANDIDATE_1);
+});
+
+test('update: không cho đổi hạng thi khi ca đã có thí sinh làm bài', async (t) => {
+  const now = Date.now();
+  const event = new ExamEvent({
+    _id: EVENT_1,
+    title: 'Ca sáng',
+    code: 'CA2222',
+    licenseType: LICENSE_B_ID,
+    startAt: new Date(now + 10 * 60_000),
+    endAt: new Date(now + 70 * 60_000),
+    status: 'scheduled',
+  });
+  t.mock.method(ExamEvent, 'findById', async () => event);
+  t.mock.method(ExamAttempt, 'exists', async () => ({ _id: 'attempt' }));
+  let saved = false;
+  t.mock.method(event, 'save', async () => { saved = true; });
+
+  const res = makeResponse();
+  await update(
+    {
+      params: { id: EVENT_1 },
+      body: {
+        title: 'Ca sáng',
+        shift: 'morning',
+        licenseType: '507f1f77bcf86cd799439032', // hạng khác hạng B
+        startAt: event.startAt.toISOString(),
+        endAt: event.endAt.toISOString(),
+      },
+    },
+    res
+  );
+
+  assert.equal(res.statusCode, 409);
+  assert.match(res.body.message, /không thể đổi hạng/);
+  assert.equal(saved, false);
 });

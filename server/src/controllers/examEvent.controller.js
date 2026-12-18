@@ -380,6 +380,19 @@ export const update = asyncHandler(async (req, res) => {
   const parsed = parseScheduleInput(req.body);
   if (parsed.error) return res.status(400).json({ message: parsed.error });
 
+  // Đổi hạng thi: chỉ cho khi chưa ai làm bài, vì đề đã trộn lưu trong lượt thi theo hạng cũ
+  // và chấm dựa vào passScore/numQuestions của hạng -> đổi giữa chừng sẽ chấm sai.
+  if (req.body?.licenseType && String(req.body.licenseType) !== String(event.licenseType)) {
+    if (await ExamAttempt.exists({ event: event._id })) {
+      return res.status(409).json({ message: 'Ca thi đã có thí sinh làm bài, không thể đổi hạng thi.' });
+    }
+    const licenseType = await resolveLicenseType(req.body.licenseType);
+    if (!licenseType) {
+      return res.status(400).json({ message: 'Không tìm thấy hạng bằng đã chọn.' });
+    }
+    event.licenseType = licenseType._id;
+  }
+
   if (req.body?.candidateIds !== undefined) {
     const validatedCandidates = await validateCandidateIds(req.body.candidateIds);
     if (validatedCandidates.error) {

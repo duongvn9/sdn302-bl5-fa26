@@ -22,8 +22,20 @@ function checkBody(body) {
 
 // Cấu trúc đề (structure) phải cộng với số câu điểm liệt đúng bằng số câu mỗi đề,
 // nếu lệch thì lúc thí sinh vào thi, buildShuffledExam sẽ báo lỗi và không sinh được đề.
-function checkStructure(structure, numQuestions, criticalCount) {
-  if (!Array.isArray(structure) || structure.length === 0) return null;
+// Mỗi dòng phải có chủ đề hợp lệ, số câu nguyên >= 1, và không trùng chủ đề
+// (trùng thì shuffle bốc 2 lần cùng chương, dễ ra câu lặp).
+export function checkStructure(structure, numQuestions, criticalCount) {
+  if (structure === undefined || structure === null) return null;
+  if (!Array.isArray(structure)) return 'Cấu trúc đề không hợp lệ.';
+  if (structure.length === 0) return null;
+  const seen = new Set();
+  for (const s of structure) {
+    if (!s || !isValidObjectId(s.category)) return 'Vui lòng chọn chủ đề cho mọi dòng trong cấu trúc đề.';
+    const count = Number(s.count);
+    if (!Number.isInteger(count) || count < 1) return 'Số câu của mỗi chủ đề phải là số nguyên lớn hơn 0.';
+    if (seen.has(String(s.category))) return 'Mỗi chủ đề chỉ được xuất hiện một lần trong cấu trúc đề.';
+    seen.add(String(s.category));
+  }
   const normal = structure.reduce((sum, s) => sum + Number(s.count || 0), 0);
   const total = normal + Number(criticalCount);
   if (total === Number(numQuestions)) return null;
@@ -68,7 +80,7 @@ export const update = asyncHandler(async (req, res) => {
     return res.status(404).json({ message: 'Không tìm thấy hạng bằng.' });
   }
 
-  // Form không gửi structure nên dùng structure đang lưu để kiểm tra.
+  // Không gửi structure (ví dụ gọi API thẳng) thì dùng structure đang lưu để kiểm tra.
   const structureError = checkStructure(
     req.body.structure ?? current.structure,
     req.body.numQuestions,

@@ -49,7 +49,7 @@ export const getOne = asyncHandler(async (req, res) => {
 });
 
 // Kiểm tra dữ liệu câu hỏi; trả về câu báo lỗi, hoặc null nếu hợp lệ.
-function checkBody(body) {
+export function checkBody(body) {
   const { content, options, correctKey } = body;
   if (typeof content !== 'string' || !content.trim()) return 'Vui lòng nhập nội dung câu hỏi.';
   if (!Array.isArray(options) || options.length < 2) return 'Câu hỏi cần ít nhất 2 đáp án.';
@@ -57,6 +57,13 @@ function checkBody(body) {
     return 'Mỗi đáp án cần có key và nội dung.';
   }
   if (body.category && !isValidObjectId(body.category)) return 'Id chủ đề không hợp lệ.';
+  // Id hạng sai định dạng thì Mongoose ném CastError (500), nên chặn sớm bằng 400.
+  if (
+    body.licenseTypes !== undefined &&
+    (!Array.isArray(body.licenseTypes) || !body.licenseTypes.every((id) => isValidObjectId(id)))
+  ) {
+    return 'Danh sách hạng bằng không hợp lệ.';
+  }
 
   const keys = options.map((o) => String(o.key));
   if (new Set(keys).size !== keys.length) return 'Các key đáp án không được trùng nhau.';
