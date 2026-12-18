@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="erd" name="ERD">
+    <mxGraphModel dx="1200" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="740" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cat" value="categories (Category)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=0;fillColor=#2E6B4A;fontColor=#FFFFFF;strokeColor=#173A2A;swimlaneFillColor=#FFFFFF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="320" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="cat_f" value="_id&#xa;name&#xa;description&#xa;createdAt, updatedAt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;whiteSpace=wrap;html=0;fontSize=12;" vertex="1" parent="cat">
+          <mxGeometry y="30" width="320" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="q" value="questions (Question)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=0;fillColor=#2E6B4A;fontColor=#FFFFFF;strokeColor=#173A2A;swimlaneFillColor=#FFFFFF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="440" y="40" width="320" height="218" as="geometry" />
+        </mxCell>
+        <mxCell id="q_f" value="_id&#xa;number  (unique, index in the 600-question set)&#xa;content&#xa;images[]&#xa;options[]: { key, text }  (embedded)&#xa;correctKey&#xa;category → categories&#xa;licenseTypes[] → license_types&#xa;isCritical  (critical question)&#xa;createdAt, updatedAt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;whiteSpace=wrap;html=0;fontSize=12;" vertex="1" parent="q">
+          <mxGeometry y="30" width="320" height="188" as="geometry" />
+        </mxCell>
+        <mxCell id="lt" value="license_types (LicenseType)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=0;fillColor=#2E6B4A;fontColor=#FFFFFF;strokeColor=#173A2A;swimlaneFillColor=#FFFFFF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="840" y="40" width="320" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="lt_f" value="_id&#xa;code  (unique, e.g. &quot;B&quot;)&#xa;name&#xa;numQuestions  (30)&#xa;durationMinutes  (20)&#xa;passScore  (27)&#xa;structure[]  (embedded):&#xa;   · category → categories, count&#xa;criticalCount  (1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;whiteSpace=wrap;html=0;fontSize=12;" vertex="1" parent="lt">
+          <mxGeometry y="30" width="320" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="u" value="users (User)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=0;fillColor=#2E6B4A;fontColor=#FFFFFF;strokeColor=#173A2A;swimlaneFillColor=#FFFFFF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="320" height="218" as="geometry" />
+        </mxCell>
+        <mxCell id="u_f" value="_id&#xa;familyName, middleName, givenName&#xa;username  (unique)&#xa;email  (unique)&#xa;phoneNumber&#xa;passwordHash  (bcrypt)&#xa;role: admin | candidate&#xa;locked&#xa;mustChangePassword&#xa;sessionVersion  (revokes old sessions)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;whiteSpace=wrap;html=0;fontSize=12;" vertex="1" parent="u">
+          <mxGeometry y="30" width="320" height="188" as="geometry" />
+        </mxCell>
+        <mxCell id="att" value="exam_attempts (ExamAttempt)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=0;fillColor=#D9932B;fontColor=#FFFFFF;strokeColor=#8A5A12;swimlaneFillColor=#FFFFFF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="440" y="360" width="320" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="att_f" value="_id&#xa;event → exam_events&#xa;candidate → users&#xa;UNIQUE (event, candidate)&#xa;questions[]  (embedded, shuffled paper):&#xa;   · question → questions&#xa;   · content, images[], isCritical&#xa;   · options[] { key, text }  (shuffled)&#xa;   · correctKey  (server-side only)&#xa;   · selectedKey&#xa;status: in_progress | submitted&#xa;startedAt, deadlineAt, submittedAt&#xa;score, passed, missedCritical&#xa;failReason: tab_switch | absent" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;whiteSpace=wrap;html=0;fontSize=12;" vertex="1" parent="att">
+          <mxGeometry y="30" width="320" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="ev" value="exam_events (ExamEvent)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=0;fillColor=#2E6B4A;fontColor=#FFFFFF;strokeColor=#173A2A;swimlaneFillColor=#FFFFFF;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="840" y="360" width="320" height="272" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_f" value="_id&#xa;code  (unique, auto-generated)&#xa;title, shift&#xa;licenseType → license_types&#xa;startAt, endAt&#xa;status: scheduled | open | closed&#xa;manuallyClosed&#xa;assignedCandidates[]  (embedded):&#xa;   · candidate → users&#xa;   · assignedAt, absenceResolution&#xa;   · reassignedToEvent → exam_events&#xa;   · resolvedAt&#xa;createdBy → users" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;whiteSpace=wrap;html=0;fontSize=12;" vertex="1" parent="ev">
+          <mxGeometry y="30" width="320" height="242" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="category" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#2E6B4A;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.25;" edge="1" parent="1" source="cat" target="q">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="licenseTypes[]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERzeroToMany;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#2E6B4A;fontSize=11;exitX=1;exitY=0.6;entryX=0;entryY=0.655;" edge="1" parent="1" source="q" target="lt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="structure[].category" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#2E6B4A;fontSize=11;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="cat" target="lt">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="200" y="15" />
+              <mxPoint x="1000" y="15" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r4" value="questions[].question (snapshot at generation)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#2E6B4A;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="q" target="att">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="licenseType" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#2E6B4A;fontSize=11;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="lt" target="ev">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" value="candidate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#2E6B4A;fontSize=11;exitX=1;exitY=0.3;entryX=0;entryY=0.224;" edge="1" parent="1" source="u" target="att">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" value="event" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#2E6B4A;fontSize=11;exitX=0;exitY=0.3;entryX=1;entryY=0.281;" edge="1" parent="1" source="ev" target="att">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r8" value="assignedCandidates[].candidate" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERzeroToMany;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#2E6B4A;fontSize=11;exitX=0.7;exitY=1;entryX=0.3;entryY=1;" edge="1" parent="1" source="u" target="ev">
+          <mxGeometry x="-0.4" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="264" y="670" />
+              <mxPoint x="936" y="670" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r9" value="createdBy (admin)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#2E6B4A;fontSize=11;exitX=0.3;exitY=1;entryX=0.7;entryY=1;" edge="1" parent="1" source="u" target="ev">
+          <mxGeometry x="0.4" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="136" y="705" />
+              <mxPoint x="1064" y="705" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
