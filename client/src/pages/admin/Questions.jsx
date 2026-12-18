@@ -16,7 +16,7 @@ const emptyForm = {
   category: '',
   isCritical: false,
   imagesText: '', // mỗi dòng một đường dẫn ảnh
-  licenseTypes: [], // giữ nguyên khi sửa, form không chỉnh phần này
+  licenseTypes: [], // id các hạng dùng câu này; khi thi chỉ lấy câu có id hạng của ca thi
 };
 
 // Phân trang cùng kiểu với trang Quản lý tài khoản.
@@ -58,6 +58,7 @@ export default function Questions() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [categories, setCategories] = useState([]);
+  const [licenseTypes, setLicenseTypes] = useState([]); // cho ô chọn "Dùng cho hạng" trong form
 
   // Bộ lọc. searchInput là ô đang gõ, search là từ khóa đã bấm "Lọc".
   const [category, setCategory] = useState('');
@@ -77,6 +78,9 @@ export default function Questions() {
     api.get('/categories')
       .then((res) => setCategories(res.data))
       .catch((err) => setError(err.response?.data?.message || 'Không tải được danh sách chủ đề.'));
+    api.get('/license-types')
+      .then((res) => setLicenseTypes(res.data))
+      .catch((err) => setError(err.response?.data?.message || 'Không tải được danh sách hạng bằng.'));
   }, []);
 
   // Tải câu hỏi mỗi khi đổi trang hoặc bộ lọc.
@@ -118,7 +122,9 @@ export default function Questions() {
 
   function openAdd() {
     setEditingId(null);
-    setForm(emptyForm);
+    // Câu mới mặc định thuộc hạng B (hạng chính), admin bỏ/tick thêm nếu cần.
+    const licenseB = licenseTypes.find((lt) => lt.code === 'B');
+    setForm({ ...emptyForm, licenseTypes: licenseB ? [licenseB._id] : [] });
     setFormError('');
     setShow(true);
   }
@@ -139,7 +145,7 @@ export default function Questions() {
       category: q.category?._id || '',
       isCritical: q.isCritical,
       imagesText: (q.images || []).join('\n'),
-      licenseTypes: q.licenseTypes || [],
+      licenseTypes: (q.licenseTypes || []).map(String),
     });
     setFormError('');
     setShow(true);
@@ -150,8 +156,21 @@ export default function Questions() {
     setForm({ ...form, options });
   }
 
+  // Tick / bỏ tick một hạng trong ô "Dùng cho hạng".
+  function toggleLicense(id) {
+    const licenseTypes = form.licenseTypes.includes(id)
+      ? form.licenseTypes.filter((x) => x !== id)
+      : [...form.licenseTypes, id];
+    setForm({ ...form, licenseTypes });
+  }
+
   async function handleSave(e) {
     e.preventDefault();
+    // Câu không thuộc hạng nào thì không bao giờ được bốc vào đề thi.
+    if (form.licenseTypes.length === 0) {
+      setFormError('Vui lòng chọn ít nhất một hạng bằng dùng câu hỏi này.');
+      return;
+    }
     const body = {
       content: form.content,
       // Bỏ các ô đáp án để trống; key giữ nguyên để chấm theo key.
@@ -352,6 +371,21 @@ export default function Questions() {
                 />
               </Col>
             </Row>
+
+            <fieldset className="mb-3">
+              <legend className="fs-6 fw-semibold mb-1">Dùng cho hạng</legend>
+              {licenseTypes.map((lt) => (
+                <Form.Check
+                  key={lt._id}
+                  inline
+                  type="checkbox"
+                  id={`question-license-${lt._id}`}
+                  label={lt.name}
+                  checked={form.licenseTypes.includes(lt._id)}
+                  onChange={() => toggleLicense(lt._id)}
+                />
+              ))}
+            </fieldset>
 
             <Form.Group controlId="question-images">
               <Form.Label className="fw-semibold">Ảnh (mỗi dòng một đường dẫn, ví dụ /images/q036.webp)</Form.Label>

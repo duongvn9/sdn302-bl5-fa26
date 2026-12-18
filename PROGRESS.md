@@ -103,6 +103,10 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 - [x] **M2.6** Trang admin Categories, LicenseTypes. Phụ thuộc: M2.1, M2.2, M1.4
 - [x] **M2.7** Trang admin Questions (bảng, lọc, form thêm/sửa, upload ảnh).
   Phụ thuộc: M2.3, M2.4, M2.5, M1.4
+- [ ] **M2.8** Sửa cấu trúc đề (chủ đề + số câu) trong form hạng bằng, server kiểm tra từng dòng
+  và tổng câu. Phụ thuộc: M2.2, M2.6
+- [ ] **M2.9** Ô chọn hạng bằng (`licenseTypes`) trong form câu hỏi; gắn hạng A cho 250 câu xe máy
+  (`npm run seed:license-a`). Phụ thuộc: M2.4, M2.7
 
 ## M3 — Quản lý kỳ thi (Bảo)
 
@@ -111,6 +115,8 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 - [x] **M3.3** Trang admin ExamEvents (lên lịch ca, phân công thí sinh, theo dõi kết quả & vi phạm, xử lý vắng mặt). Phụ thuộc: M3.1, M3.2, M1.4
 - [x] **M3.4** Trang JoinExam & danh sách ca được phân công: vào phòng thi → gọi `POST /attempts/join` → chuyển sang phòng thi.
   Phụ thuộc: M4.2, M1.4
+- [ ] **M3.5** Chọn hạng thi khi lên lịch / sửa ca thi (chặn đổi hạng khi ca đã có lượt làm bài).
+  Phụ thuộc: M3.1, M3.3, M2.2
 
 ## M4 — Làm bài, phần lõi (Dương)
 

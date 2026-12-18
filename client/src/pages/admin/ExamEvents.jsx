@@ -124,6 +124,7 @@ function makeDefaultForm() {
     examDate: toLocalDateInput(tomorrow),
     startTime: SHIFT_PRESETS.morning.startTime,
     endTime: SHIFT_PRESETS.morning.endTime,
+    licenseType: '', // id hạng bằng, gán khi mở form
     candidateIds: [],
   };
 }
@@ -152,6 +153,9 @@ export default function ExamEvents() {
   const [candidateSearch, setCandidateSearch] = useState('');
   const [formError, setFormError] = useState('');
   const [savingForm, setSavingForm] = useState(false);
+  // Danh sách hạng bằng cho ô chọn "Hạng thi"; số câu/thời gian của ca lấy theo hạng được chọn.
+  const [licenseTypes, setLicenseTypes] = useState([]);
+  const selectedLicense = licenseTypes.find((lt) => lt._id === form.licenseType);
 
   // Modal chuyển ca (reassign) cho thí sinh vắng thi
   const [reassignTarget, setReassignTarget] = useState(null); // { sourceEventId, candidate }
@@ -211,6 +215,9 @@ export default function ExamEvents() {
   useEffect(() => {
     loadEvents();
     loadCandidates();
+    api.get('/license-types')
+      .then(({ data }) => setLicenseTypes(data))
+      .catch((err) => setError(err.response?.data?.message || 'Không tải được danh sách hạng bằng.'));
   }, [loadCandidates, loadEvents]);
 
   useEffect(() => {
@@ -257,7 +264,9 @@ export default function ExamEvents() {
 
   function openCreateModal() {
     setEditingEventId(null);
-    setForm(makeDefaultForm());
+    // Mặc định chọn hạng B (hạng chính của đồ án), không có thì lấy hạng đầu tiên.
+    const defaultLicense = licenseTypes.find((lt) => lt.code === 'B') ?? licenseTypes[0];
+    setForm({ ...makeDefaultForm(), licenseType: defaultLicense?._id ?? '' });
     setCandidateSearch('');
     setFormError('');
     setShowScheduleModal(true);
@@ -273,6 +282,7 @@ export default function ExamEvents() {
       setForm({
         title: data.title,
         shift: data.shift || 'custom',
+        licenseType: String(data.licenseType?._id ?? ''),
         examDate: toLocalDateInput(data.startAt),
         startTime: toLocalTimeInput(data.startAt),
         endTime: toLocalTimeInput(data.endAt),
@@ -356,6 +366,7 @@ export default function ExamEvents() {
       const payload = {
         title: form.title.trim(),
         shift: form.shift,
+        licenseType: form.licenseType,
         startAt: startAt.toISOString(),
         endAt: endAt.toISOString(),
         candidateIds: form.candidateIds,
@@ -804,7 +815,10 @@ export default function ExamEvents() {
           </Modal.Header>
           <Modal.Body className="admin-dialog-form">
             <Alert variant="info" className="py-2 small">
-              Đến khung giờ đã hẹn, hệ thống sẽ <strong>tự động kích hoạt ca thi</strong>. Mỗi thí sinh được phân công khi vào thi sẽ nhận một đề Hạng B ngẫu nhiên riêng (30 câu, 20 phút, gồm 1 câu điểm liệt và ít nhất 3 câu hình ảnh sa hình thật).
+              Đến khung giờ đã hẹn, hệ thống sẽ <strong>tự động kích hoạt ca thi</strong>. Mỗi thí sinh được phân công khi vào thi sẽ nhận một đề ngẫu nhiên riêng
+              {selectedLicense
+                ? ` theo ${selectedLicense.name} (${selectedLicense.numQuestions} câu, ${selectedLicense.durationMinutes} phút, gồm ${selectedLicense.criticalCount} câu điểm liệt và ít nhất 3 câu hình ảnh sa hình thật).`
+                : ' theo hạng bằng được chọn.'}
             </Alert>
 
             {formError && <Alert variant="danger">{formError}</Alert>}
@@ -831,6 +845,23 @@ export default function ExamEvents() {
                     {Object.entries(SHIFT_PRESETS).map(([key, item]) => (
                       <option key={key} value={key}>
                         {item.label}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+              <Col md={7}>
+                <Form.Group controlId="shift-license">
+                  <Form.Label>Hạng thi{requiredMark}</Form.Label>
+                  <Form.Select
+                    value={form.licenseType}
+                    onChange={(e) => setForm({ ...form, licenseType: e.target.value })}
+                    required
+                  >
+                    <option value="">-- Chọn hạng bằng --</option>
+                    {licenseTypes.map((lt) => (
+                      <option key={lt._id} value={lt._id}>
+                        {lt.name} ({lt.code})
                       </option>
                     ))}
                   </Form.Select>

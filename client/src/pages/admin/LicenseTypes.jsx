@@ -1,6 +1,6 @@
 // Trang quản trị hạng bằng lái (M2.6): xem, thêm, sửa, xóa.
-// Cấu trúc đề (structure) không sửa ở trang này; khi sửa hạng bằng, form không gửi structure
-// nên phần đó được giữ nguyên.
+// Cấu trúc đề (structure) = mỗi chủ đề lấy bao nhiêu câu thường. Để trống thì khi thi
+// sẽ bốc ngẫu nhiên từ toàn bộ câu hỏi của hạng (xem services/shuffle.js).
 import { useEffect, useState } from 'react';
 import { Alert, Button, Card, Form, Modal, Spinner, Table } from 'react-bootstrap';
 import api from '../../api/axios.js';
@@ -13,10 +13,12 @@ const emptyForm = {
   durationMinutes: 20,
   passScore: 27,
   criticalCount: 1,
+  structure: [], // [{ category: <id chủ đề>, count: <số câu> }]
 };
 
 export default function LicenseTypes() {
   const [licenseTypes, setLicenseTypes] = useState(null); // null = đang tải
+  const [categories, setCategories] = useState([]); // cho ô chọn chủ đề trong cấu trúc đề
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [show, setShow] = useState(false);
@@ -36,6 +38,9 @@ export default function LicenseTypes() {
 
   useEffect(() => {
     load();
+    api.get('/categories')
+      .then((res) => setCategories(res.data))
+      .catch((err) => setError(err.response?.data?.message || 'Không tải được danh sách chủ đề.'));
   }, []);
 
   function openAdd() {
@@ -54,6 +59,8 @@ export default function LicenseTypes() {
       durationMinutes: lt.durationMinutes,
       passScore: lt.passScore,
       criticalCount: lt.criticalCount,
+      // Danh sách không populate nên category đang là id; copy ra mảng mới để sửa không đụng dữ liệu gốc.
+      structure: (lt.structure || []).map((s) => ({ category: String(s.category), count: s.count })),
     });
     setFormError('');
     setShow(true);
@@ -63,6 +70,24 @@ export default function LicenseTypes() {
   function setNumber(field, value) {
     setForm({ ...form, [field]: value === '' ? '' : Number(value) });
   }
+
+  // Sửa một dòng của cấu trúc đề (đổi chủ đề hoặc số câu).
+  function setStructureRow(index, field, value) {
+    const structure = form.structure.map((s, i) => (i === index ? { ...s, [field]: value } : s));
+    setForm({ ...form, structure });
+  }
+
+  function addStructureRow() {
+    setForm({ ...form, structure: [...form.structure, { category: '', count: 1 }] });
+  }
+
+  function removeStructureRow(index) {
+    setForm({ ...form, structure: form.structure.filter((_, i) => i !== index) });
+  }
+
+  // Tổng hiện tại để admin thấy ngay còn thiếu/thừa; server vẫn kiểm tra lại khi lưu.
+  const normalTotal = form.structure.reduce((sum, s) => sum + Number(s.count || 0), 0);
+  const structureTotal = normalTotal + Number(form.criticalCount || 0);
 
   async function handleSave(e) {
     e.preventDefault();
@@ -214,6 +239,49 @@ export default function LicenseTypes() {
                 required
               />
             </Form.Group>
+
+            <fieldset className="mt-4">
+              <legend className="fs-6 fw-semibold mb-1">Cấu trúc đề</legend>
+              <Form.Text as="p" className="mt-0 mb-2">
+                Mỗi chủ đề lấy bao nhiêu câu thường. Để trống thì bốc ngẫu nhiên từ toàn bộ câu hỏi của hạng.
+              </Form.Text>
+              {form.structure.map((s, i) => (
+                <div key={i} className="d-flex gap-2 mb-2">
+                  <Form.Select
+                    aria-label={`Chủ đề dòng ${i + 1}`}
+                    value={s.category}
+                    onChange={(e) => setStructureRow(i, 'category', e.target.value)}
+                    required
+                  >
+                    <option value="">-- Chọn chủ đề --</option>
+                    {/* Ẩn chủ đề đã chọn ở dòng khác để không bị trùng. */}
+                    {categories
+                      .filter((c) => c._id === s.category || !form.structure.some((x) => x.category === c._id))
+                      .map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                  </Form.Select>
+                  <Form.Control
+                    type="number"
+                    min={1}
+                    style={{ width: '6rem' }}
+                    aria-label={`Số câu dòng ${i + 1}`}
+                    value={s.count}
+                    onChange={(e) => setStructureRow(i, 'count', e.target.value === '' ? '' : Number(e.target.value))}
+                    required
+                  />
+                  <Button variant="outline-danger" onClick={() => removeStructureRow(i)} aria-label={`Bỏ dòng ${i + 1}`}>
+                    ×
+                  </Button>
+                </div>
+              ))}
+              <div className="d-flex justify-content-between align-items-center">
+                <Button size="sm" variant="outline-success" onClick={addStructureRow}>+ Thêm chủ đề</Button>
+                {form.structure.length > 0 && (
+                  <span className={structureTotal === Number(form.numQuestions) ? 'text-success' : 'text-danger'}>
+                    {normalTotal} + {Number(form.criticalCount || 0)} điểm liệt = {structureTotal}/{form.numQuestions || 0} câu
+                  </span>
+                )}
+              </div>
+            </fieldset>
           </Modal.Body>
           <Modal.Footer>
             <Button variant="outline-secondary" onClick={() => setShow(false)}>Hủy</Button>
