@@ -88,3 +88,39 @@ test('tài khoản cũ chỉ lưu fullName vẫn trả tên hiển thị như tr
   assert.equal(oldUser.toSafeJSON().fullName, 'Đỗ An');
   assert.equal(oldUser.validateSync(), undefined);
 });
+
+test('từ chối chữ số ở mọi trường họ tên trước khi tạo tài khoản', async (t) => {
+  const hashPassword = t.mock.method(User, 'hashPassword', async () => 'hash');
+  const valid = {
+    familyName: 'Nguyễn',
+    middleName: 'Văn',
+    givenName: 'Đạt',
+    email: 'student@example.test',
+    phoneNumber: '0901234567',
+  };
+  for (const body of [
+    { ...valid, familyName: 'Nguyễn1' },
+    { ...valid, middleName: 'Văn２' },
+    { ...valid, givenName: 'Đạt٣' },
+    { fullName: 'Nguyễn Văn Đạt4' },
+  ]) {
+    const res = response();
+    await create({ body }, res);
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.message, 'Họ và tên không được chứa chữ số.');
+  }
+  assert.equal(hashPassword.mock.callCount(), 0);
+});
+
+test('model User từ chối chữ số khi ghi tên trực tiếp', () => {
+  const user = new User({
+    familyName: 'Nguyễn1',
+    middleName: 'Văn２',
+    givenName: 'Đạt٣',
+    username: 'datnv1',
+    email: 'student@example.test',
+    passwordHash: 'hash',
+  });
+  const { errors } = user.validateSync();
+  assert.deepEqual(Object.keys(errors).sort(), ['familyName', 'givenName', 'middleName']);
+});
