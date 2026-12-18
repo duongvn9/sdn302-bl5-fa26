@@ -92,16 +92,16 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 
 ## M2 — Ngân hàng câu hỏi & quản trị (Hiếu)
 
-- [ ] **M2.1** API CRUD chủ đề `/categories`. Phụ thuộc: T0.2
-- [ ] **M2.2** API CRUD hạng bằng `/license-types`. Phụ thuộc: T0.2
-- [ ] **M2.3** API `GET /questions` (lọc theo chương, tìm theo nội dung, phân trang) và
+- [x] **M2.1** API CRUD chủ đề `/categories`. Phụ thuộc: T0.2
+- [x] **M2.2** API CRUD hạng bằng `/license-types`. Phụ thuộc: T0.2
+- [x] **M2.3** API `GET /questions` (lọc theo chương, tìm theo nội dung, phân trang) và
   `GET /questions/:id`. Phụ thuộc: T0.2
-- [ ] **M2.4** API thêm / sửa / xóa câu hỏi (kiểm tra `correctKey` nằm trong `options`).
+- [x] **M2.4** API thêm / sửa / xóa câu hỏi (kiểm tra `correctKey` nằm trong `options`).
   Phụ thuộc: T0.2
 - [ ] **M2.5** Upload ảnh bằng multer vào `data/questions/images`, trả URL `/images/...`.
   Phụ thuộc: T0.2
-- [ ] **M2.6** Trang admin Categories, LicenseTypes. Phụ thuộc: M2.1, M2.2, M1.4
-- [ ] **M2.7** Trang admin Questions (bảng, lọc, form thêm/sửa, upload ảnh).
+- [x] **M2.6** Trang admin Categories, LicenseTypes. Phụ thuộc: M2.1, M2.2, M1.4
+- [x] **M2.7** Trang admin Questions (bảng, lọc, form thêm/sửa, upload ảnh).
   Phụ thuộc: M2.3, M2.4, M2.5, M1.4
 
 ## M3 — Quản lý kỳ thi (Bảo)
@@ -139,7 +139,7 @@ Tất cả ─> I.1 ─> I.2 ─> I.3
 
 ## I — Tích hợp & demo (cả nhóm)
 
-- [ ] **I.1** Ghép luồng đầy đủ: admin tạo kỳ thi → thí sinh vào thi → nộp → xem kết quả →
+- [x] **I.1** Ghép luồng đầy đủ: admin tạo kỳ thi → thí sinh vào thi → nộp → xem kết quả →
   admin xem bảng điểm. Phụ thuộc: M1–M5
-- [ ] **I.2** Test nhiều tài khoản thi cùng lúc một kỳ thi, sửa lỗi. Phụ thuộc: I.1
-- [ ] **I.3** Chuẩn bị dữ liệu demo, slide, kịch bản trình bày. Phụ thuộc: I.1
+- [x] **I.2** Test nhiều tài khoản thi cùng lúc một kỳ thi, sửa lỗi. Phụ thuộc: I.1
+- [x] **I.3** Chuẩn bị dữ liệu demo, slide, kịch bản trình bày. Phụ thuộc: I.1

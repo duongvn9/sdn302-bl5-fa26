@@ -12,6 +12,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       port: 5173,
+      // Cho phép mở qua link port forwarding của VS Code (Dev Tunnels) để cả nhóm cùng test.
+      allowedHosts: ['.devtunnels.ms'],
       proxy: {
         '/api': target,
         '/images': target,
